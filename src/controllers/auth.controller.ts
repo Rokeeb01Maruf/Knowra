@@ -1,0 +1,141 @@
+import type{ Request, Response } from "express"
+import crypto from "crypto"
+import { 
+    signUpServive, 
+    generateTokenService,
+    getUserByEmailService,
+    storeOtpService
+} from "../services/auth.service.js"
+import { sendVerificationEmail } from "../../utils/email.js"
+import { storeRefreshToken, getUserById, getRefreshToken } from "../repositories/auth.repo.js"
+import { verifyPassword } from "../../utils/argon.js"
+import { Prisma } from "../../generated/prisma/client.js"
+
+export const signUpController =async(req :Request, res :Response)=>{
+    const data = req.body
+    try{
+        const user = await signUpServive(data)
+
+        const otp = crypto.randomInt(100000, 100000).toString()
+        await storeOtpService(user.id, otp)
+
+        try{
+            await sendVerificationEmail(user.email, otp, user.first_name)
+        }catch(error){
+            console.error("Error sending verification email:", error)
+            return res.status(201).json({
+                "success" : true,
+                "message" : "email verfication code sent successfully",
+                "data" : {
+                    id : user.id,
+                }
+            })
+        }
+
+        return res.status(201).json(
+            {
+                "success" : true,
+                "message" : "email verfication code sent successfully",
+                "data" : {
+                    id : user.id,
+                }
+            }
+        )
+    }catch(error :any){
+        if(error instanceof Prisma.PrismaClientKnownRequestError){
+            if(error.code="P2002"){
+                return res.status(409).json({
+                    success : false,
+                    message : "user already exist",
+                    errors : "user already signup with this email"
+                })
+            }
+        }else{
+            console.log(error)
+            return res.status(500).json({
+                success : false,
+                message : "internal server error",
+                errors : "server failed to register user"
+            })
+        }
+    }
+}
+
+export const signInController = async(req :Request, res :Response) => {
+    const data = req.body
+    try{
+        const user = await getUserByEmailService(data.email)
+        if(!user) throw new Error("invalid email or password")
+
+        const is_valid = verifyPassword(user.password, data.password)
+        if(!is_valid) throw new Error("invalid email or password")
+        
+        const tokens = generateTokenService(user)
+
+        await storeRefreshToken({userId : user.id, token : tokens.refresh})
+
+        return res.status(200).json({
+            success : true,
+            message : "user log in successfully",
+            data : {
+                id : user.id,
+                tokens
+            }
+        })
+    }catch(error :any){
+        if(error.message == "invalid email or password" || error.message == "inactive user"){
+            return res.status(400).json({
+                success : false,
+                message : "bad request",
+                errors : "invalid email or password"
+            })
+        }else{
+            console.log(error)
+            return res.status(500).json({
+                success : false,
+                message : "internal server error",
+                errors : "server failed to register user"
+            })
+        }
+    }
+}
+
+export const refreshTokenController = async(req :Request, res :Response) => {
+    const payload = (req as any).user
+    const { refresh } = req.body
+    try{
+        const token = await getRefreshToken(payload.userId)
+        if(!token) throw new Error("invalid token")
+        if(String(refresh) != String(token?.token)) throw new Error("invalid token")
+
+        const user = await getUserById(payload.userId)
+        if(!user) throw new Error("invalid token")
+        
+        const tokens = generateTokenService({id : user.id, is_active : user.is_active})
+        await storeRefreshToken({userId : user.id, token : tokens.refresh})
+
+        return res.status(200).json({
+            success : true,
+            message : "token refreshed successfully",
+            data : {
+                id : user.id,
+                tokens
+            }
+        })
+    }catch(error :any){
+        if(error.message === "invalid token"){
+            return res.status(400).json({
+                success : false,
+                message : "bad request",
+                errors : "invalid or expired token"
+            })
+        }else{
+            console.log(error)
+            return res.status(500).json({
+                success : false,
+                message : "internal server error",
+                errors : "server failed to refresh token"
+            })
+        }
+    }
+}
