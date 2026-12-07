@@ -4,7 +4,8 @@ import {
     signUpServive, 
     generateTokenService,
     getUserByEmailService,
-    storeOtpService
+    storeOtpService,
+    generateOtp
 } from "../services/auth.service.js"
 import { sendVerificationEmail } from "../../utils/email.js"
 import { 
@@ -13,7 +14,8 @@ import {
     getRefreshToken, 
     retrieveOtp,
     updateUser,
-    deleteOtp
+    deleteOtp,
+    otpTimeLeft
  } from "../repositories/auth.repo.js"
 import { verifyPassword } from "../../utils/argon.js"
 import { Prisma } from "../../generated/prisma/client.js"
@@ -23,7 +25,7 @@ export const signUpController =async(req :Request, res :Response)=>{
     try{
         const user = await signUpServive(data)
 
-        const otp = crypto.randomInt(100000, 1000000).toString()
+        const otp = generateOtp()
         await storeOtpService(user.id, otp, "email")
 
         try{
@@ -184,5 +186,57 @@ export const verifyEmailController = async(req :Request, res :Response) => {
             message : "internal server error",
             errors : "server failed to verify user"
         })
+    }
+}
+
+export const resendOtpController = async(req :Request, res :Response) => {
+    const { id } = req.body
+
+    try{
+        const user = await getUserById(id)
+        if(!user) throw new Error("invalid user")
+        
+        if(user.is_email_verified) throw new Error("already verified")
+        if(!user.is_active) throw new Error("forbidden")
+        
+        const timeLeft = await otpTimeLeft(id, "email")
+        if(timeLeft > 4) throw new Error("can't send otp")
+        
+        const otp = generateOtp()
+        const storeOtp = await storeOtpService(id, otp, "email")
+
+        await sendVerificationEmail(user.email, otp, user.first_name)
+
+        return res.status(200).json({
+            success : true,
+            message : "otp resent successfully if user with this email exists",
+            data : {}
+        })
+    }catch(error :any){
+        if(error.message === "already verified"){
+            return res.status(400).json({
+                success : false,
+                message : "bad request",
+                errors : "email already verified"
+            })
+        }else if(error.message === "invalid user"){
+            return res.status(200).json({
+                success : true,
+                message : "otp resent successfully if user with this email exists",
+                data : {}
+            }) 
+        }else if(error.message === "forbidden"){
+            return res.status(403).json({
+                success : false,
+                message : "forbidden",
+                errors : "you cannot perform this action"
+            })
+        }else{
+            return res.status(500).json({
+                success : false,
+                message : "internal server error",
+                errors : "server failed to resend otp"
+            })
+        }
     }
 }

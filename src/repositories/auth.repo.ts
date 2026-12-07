@@ -74,6 +74,10 @@ export const retrieveOtp = async(userId :string, type :string) => {
     return await redis.get(`${type}${userId}`)
 }
 
+export const otpTimeLeft = async(userId :string, type :string) => {
+    return await redis.ttl(`${type}${userId}`)
+}
+
 export const deleteOtp = async(userId :string, type :string) => {
     return await redis.del(`${type}${userId}`)
 }
