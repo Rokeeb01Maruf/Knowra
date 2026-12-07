@@ -9,8 +9,9 @@ export const sendVerificationEmail = async (to :string, otp :string, first_name 
 Thank you for registering with us.
 
 To complete your registration and verify your email address, please use the One-Time Password (OTP) provided below:
-
-        **${ otp }**
+<br><br><br>
+<h2>${ otp }</h2>
+<br><br><br>
 
 This OTP is valid for 5 minutes and can only be used once. For security purposes, please do not share this code with anyone.
 

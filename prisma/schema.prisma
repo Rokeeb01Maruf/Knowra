@@ -27,6 +27,19 @@ model users{
   refresh_token refresh?
 }
 
+// enum tokenType{
+//   email
+//   password
+// }
+
+// model token{
+//   id String @id @db.Uuid
+//   token String
+//   token_type tokenType
+//   created_at DateTime @default(now())
+//   updated_at DateTime @updatedAt
+// }
+
 model refresh{
   id String @id @default(uuid()) @db.Uuid
   userId String @db.Uuid @unique

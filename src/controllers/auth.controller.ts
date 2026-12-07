@@ -7,7 +7,14 @@ import {
     storeOtpService
 } from "../services/auth.service.js"
 import { sendVerificationEmail } from "../../utils/email.js"
-import { storeRefreshToken, getUserById, getRefreshToken } from "../repositories/auth.repo.js"
+import { 
+    storeRefreshToken, 
+    getUserById, 
+    getRefreshToken, 
+    retrieveOtp,
+    updateUser,
+    deleteOtp
+ } from "../repositories/auth.repo.js"
 import { verifyPassword } from "../../utils/argon.js"
 import { Prisma } from "../../generated/prisma/client.js"
 
@@ -16,8 +23,8 @@ export const signUpController =async(req :Request, res :Response)=>{
     try{
         const user = await signUpServive(data)
 
-        const otp = crypto.randomInt(100000, 100000).toString()
-        await storeOtpService(user.id, otp)
+        const otp = crypto.randomInt(100000, 1000000).toString()
+        await storeOtpService(user.id, otp, "email")
 
         try{
             await sendVerificationEmail(user.email, otp, user.first_name)
@@ -137,5 +144,45 @@ export const refreshTokenController = async(req :Request, res :Response) => {
                 errors : "server failed to refresh token"
             })
         }
+    }
+}
+
+export const verifyEmailController = async(req :Request, res :Response) => {
+    const { id, otp } = req.body
+    try{
+        const hashedOtp = await retrieveOtp(id, "email")
+        if(!hashedOtp) throw new Error("invalid or expired otp")
+        
+        const is_valid = await verifyPassword(hashedOtp, otp)
+        if(!is_valid) throw new Error("invalid or expired otp")
+        
+        const user = await updateUser(id, {is_email_verified : true})
+        const tokens = generateTokenService({id : id, is_active : user.is_active})
+
+        await deleteOtp(id, "email")
+        await storeRefreshToken({userId : id, token : tokens.refresh})
+
+        return res.status(200).json({
+            success : true,
+            message : "email verified successfully",
+            data : {
+                id : id,
+                tokens
+            }
+        })
+    }catch(error :any){
+        if(error.message === "invalid or expired otp"){
+            return res.status(400).json({
+                success : false,
+                message : "bad request",
+                errors : "invalid or expired otp"
+            })
+        }
+
+        return res.status(500).json({
+            success : false,
+            message : "internal server error",
+            errors : "server failed to verify user"
+        })
     }
 }

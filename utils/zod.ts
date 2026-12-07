@@ -11,3 +11,8 @@ export const signinSchema = z.object({
     email : z.email().max(255),
     password : z.string().max(255)
 })
+
+export const verifyEmailSchema = z.object({
+    id : z.string(),
+    otp : z.string()
+})

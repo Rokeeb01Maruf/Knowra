@@ -62,10 +62,31 @@ export const getRefreshToken = async(userId :string) => {
     })
 }
 
-export const storeOtp = async(userId :string, code :string) => {
+export const storeOtp = async(userId :string, code :string, type :string) => {
     return await redis.set(
-        `email${userId}`, 
+        `${type}${userId}`, 
         code,
         { EX : 300}
     )
+}
+
+export const retrieveOtp = async(userId :string, type :string) => {
+    return await redis.get(`${type}${userId}`)
+}
+
+export const deleteOtp = async(userId :string, type :string) => {
+    return await redis.del(`${type}${userId}`)
+}
+
+export const updateUser = async(userId :string, data :object) => {
+    const user = await prisma.users.update({
+        where : {
+            id : userId
+        },
+        data : data,
+        omit: {
+            password : true
+        }
+    })
+    return user
 }
