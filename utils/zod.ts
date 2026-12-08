@@ -13,10 +13,14 @@ export const signinSchema = z.object({
 })
 
 export const verifyEmailSchema = z.object({
-    id : z.string(),
+    id : z.uuid(),
     otp : z.string()
 })
 
 export const verifyEmailResendSchema = z.object({
     id : z.uuid()
+})
+
+export const passwordRequestSchema = z.object({
+    email : z.email()
 })
