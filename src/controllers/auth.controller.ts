@@ -274,6 +274,9 @@ export const passwordRequestController = async (req: Request, res: Response) => 
         if (!user) throw new Error("invalid user")
         if (!user.is_email_verified) throw new Error("unverified")
         if (!user.is_active) throw new Error("inactive user")
+        
+        const timeLeft = await otpTimeLeft(user.id, "password")
+        if (timeLeft > 240) throw new Error("can't send otp")
 
         const otp = generateOtp()
         await storeOtpService(user.id, otp, "password")
@@ -303,6 +306,12 @@ export const passwordRequestController = async (req: Request, res: Response) => 
                 message : "forbidden",
                 errors : "you cannot perform this action"
             })
+        }else if(error.message === "can't send otp"){
+            return res.status(429).json({
+                success : false,
+                message : "too many requests",
+                errors : "please wait for a while before requesting another otp"
+            })
         }else{
             return res.status(500).json({
                 success : false,
@@ -314,17 +323,20 @@ export const passwordRequestController = async (req: Request, res: Response) => 
 }
 
 export const verifyPasswordOtpController = async (req :Request, res :Response) =>{
-    const { otp, id } = req.body
+    const { otp, email } = req.body
 
     try{
-        const hashedOtp = await retrieveOtp(id, "password")
+        const user = await getUserByEmailService(email)
+        if(!user) throw new Error("invalid")
+
+        const hashedOtp = await retrieveOtp(user.id, "password")
         if(!hashedOtp) throw new Error("invalid")
         
         const is_valid = await verifyPassword(hashedOtp, otp)
         if(!is_valid) throw new Error("invalid")
         
         const code = crypto.randomBytes(32).toString("base64url")
-        const token = await storePasswordTokenService(id, code)
+        const token = await storePasswordTokenService(user.id, code)
 
         return res.status(200).json({
             success : true,
