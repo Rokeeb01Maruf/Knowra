@@ -106,3 +106,7 @@ export const updateUser = async(userId :string, data :object) => {
     })
     return user
 }
+
+export const storePasswordToken = async(userId :string, token :string, expiresAt :string) =>{
+    return 
+}

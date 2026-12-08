@@ -25,20 +25,25 @@ model users{
   updated_at DateTime @updatedAt
 
   refresh_token refresh?
+  token token?
 }
 
-// enum tokenType{
-//   email
-//   password
-// }
+enum tokenType{
+  email
+  password
+}
 
-// model token{
-//   id String @id @db.Uuid
-//   token String
-//   token_type tokenType
-//   created_at DateTime @default(now())
-//   updated_at DateTime @updatedAt
-// }
+model token{
+  id String @id @db.Uuid
+  user_id String @db.Uuid @unique
+  token String
+  token_type tokenType
+  created_at DateTime @default(now())
+  updated_at DateTime @updatedAt
+
+  @@unique([token, user_id])
+  users users @relation(fields: [user_id], references: [id], onDelete: Cascade)
+}
 
 model refresh{
   id String @id @default(uuid()) @db.Uuid

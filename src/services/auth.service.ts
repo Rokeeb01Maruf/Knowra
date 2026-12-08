@@ -28,3 +28,8 @@ export const storeOtpService = async (userId :string, code :string, type :string
 export const generateOtp =()=> {
     return crypto.randomInt(100000, 1000000).toString()
 }
+
+export const storePasswordTokenService = async (userId: string, token :string) => {
+    const expiresAt = new Date(Date.now() + 5 + 60*1000)
+    
+}
