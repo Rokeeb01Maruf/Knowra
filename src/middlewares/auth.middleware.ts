@@ -1,5 +1,5 @@
 import type{ Request, Response, NextFunction } from "express"
-import { signupSchema, signinSchema, verifyEmailSchema } from "../../utils/zod.js"
+import { signupSchema, signinSchema, verifyEmailSchema, verifyEmailResendSchema } from "../../utils/zod.js"
 import { verifyRefreshToken } from "../../utils/jwt.js"
 
 export const signUpMiddleware = async(req :Request, res :Response, next :NextFunction) => {
@@ -55,6 +55,21 @@ export const refreshTokenMiddleware = async(req :Request, res :Response, next :N
 export const verifyEmailOtpMiddleware = async(req :Request, res :Response, next :NextFunction) => {
     const data = req.body
     const is_valid = verifyEmailSchema.safeParse(data)
+
+    if(!is_valid.success){
+        return res.status(400).json({
+            success : false,
+            message : "bad request",
+            errors : is_valid.error.message
+        })
+    }
+
+    next()
+}
+
+export const verifyEmailResendMiddleware = async(req :Request, res :Response, next :NextFunction) => {
+    const data = req.body
+    const is_valid = verifyEmailResendSchema.safeParse(data)
 
     if(!is_valid.success){
         return res.status(400).json({

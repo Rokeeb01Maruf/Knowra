@@ -16,3 +16,7 @@ export const verifyEmailSchema = z.object({
     id : z.string(),
     otp : z.string()
 })
+
+export const verifyEmailResendSchema = z.object({
+    id : z.uuid()
+})

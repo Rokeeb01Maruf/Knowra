@@ -1,5 +1,4 @@
 import type{ Request, Response } from "express"
-import crypto from "crypto"
 import { 
     signUpServive, 
     generateTokenService,
@@ -75,6 +74,8 @@ export const signInController = async(req :Request, res :Response) => {
     try{
         const user = await getUserByEmailService(data.email)
         if(!user) throw new Error("invalid email or password")
+        
+        if(!user.is_email_verified) throw new Error("unverified")
 
         const is_valid = verifyPassword(user.password, data.password)
         if(!is_valid) throw new Error("invalid email or password")
@@ -92,11 +93,23 @@ export const signInController = async(req :Request, res :Response) => {
             }
         })
     }catch(error :any){
-        if(error.message == "invalid email or password" || error.message == "inactive user"){
+        if(error.message == "invalid email or password"){
             return res.status(400).json({
                 success : false,
                 message : "bad request",
                 errors : "invalid email or password"
+            })
+        }else if(error.message === "unverified"){
+            return res.status(403).json({
+                success : false,
+                message : "forbidden",
+                errors : "pls verify your email first before signing in"
+            })
+        }else if(error.message === "inactive user"){
+            return res.status(403).json({
+                success : false,
+                message : "forbidden",
+                errors : "you cannot perform this action"
             })
         }else{
             console.log(error)
@@ -189,7 +202,7 @@ export const verifyEmailController = async(req :Request, res :Response) => {
     }
 }
 
-export const resendOtpController = async(req :Request, res :Response) => {
+export const resendEmailController = async(req :Request, res :Response) => {
     const { id } = req.body
 
     try{
@@ -200,7 +213,7 @@ export const resendOtpController = async(req :Request, res :Response) => {
         if(!user.is_active) throw new Error("forbidden")
         
         const timeLeft = await otpTimeLeft(id, "email")
-        if(timeLeft > 4) throw new Error("can't send otp")
+        if(timeLeft > 240) throw new Error("can't send otp")
         
         const otp = generateOtp()
         const storeOtp = await storeOtpService(id, otp, "email")
@@ -231,7 +244,14 @@ export const resendOtpController = async(req :Request, res :Response) => {
                 message : "forbidden",
                 errors : "you cannot perform this action"
             })
+        }else if(error.message === "can't send otp"){
+            return res.status(429).json({
+                success : false,
+                message : "too many requests",
+                errors : "please wait for a while before requesting another otp"
+            })
         }else{
+            console.log(error)
             return res.status(500).json({
                 success : false,
                 message : "internal server error",

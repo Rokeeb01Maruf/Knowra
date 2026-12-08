@@ -21,7 +21,8 @@ export const getUserByEmail = async(email :string)=> {
         select : {
             id : true,
             password : true,
-            is_active : true
+            is_active : true,
+            is_email_verified : true
         }
     })
 }
