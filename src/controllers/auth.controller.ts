@@ -311,7 +311,7 @@ export const passwordRequestController = async (req: Request, res: Response) => 
     }
 }
 
-export const verifyPasswordOtp = async (req :Request, res :Response) =>{
+export const verifyPasswordOtpController = async (req :Request, res :Response) =>{
     const { otp, id } = req.body
 
     try{
