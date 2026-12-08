@@ -127,11 +127,11 @@ export const storePasswordToken = async(userId :string, token :string, expiresAt
     })
 }
 
-export const getToken = async(token :string, type :string) => {
+export const getToken = async(token :string) => {
     return await prisma.token.findFirst({
         where : {
             token : token,
-            tokenType : type
+            token_type : "password"
         }
     })
 }

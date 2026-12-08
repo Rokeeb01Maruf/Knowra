@@ -82,7 +82,7 @@ export const signInController = async (req: Request, res: Response) => {
 
         if (!user.is_email_verified) throw new Error("unverified")
 
-        const is_valid = verifyPassword(user.password, data.password)
+        const is_valid = await verifyPassword(user.password, data.password)
         if (!is_valid) throw new Error("invalid email or password")
 
         const tokens = generateTokenService(user)
@@ -368,7 +368,7 @@ export const passwordResetController = async(req :Request, res :Response) => {
     const { token, password } = req.body
 
     try{
-        const userToken = await getToken(token, "password")
+        const userToken = await getToken(token)
         if(!userToken) throw new Error("invalid")
         
         if(new Date(Date.now()) > userToken.expires_at) throw new Error("invalid")
@@ -383,6 +383,7 @@ export const passwordResetController = async(req :Request, res :Response) => {
             data : {}
         })
     }catch(error :any){
+        console.log(error)
         if(error.message === "invalid"){
             return res.status(400).json({
                 success : false,
