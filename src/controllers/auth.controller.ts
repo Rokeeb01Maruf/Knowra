@@ -363,7 +363,7 @@ export const passwordResetController = async(req :Request, res :Response) => {
         if(userToken.is_used) throw new Error("invalid")
         
         const hashedPassword = await hashPassword(password)
-        const updateToken = await useToken(userToken.id, hashedPassword)
+        await useToken(userToken.id, hashedPassword)
 
         return res.status(200).json({
             success : true,
