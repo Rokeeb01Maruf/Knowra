@@ -27,6 +27,17 @@ export const getUserByEmail = async(email :string)=> {
     })
 }
 
+export const getUserByEmailRepo = async(email :string)=> {
+    return await prisma.users.findFirst({
+        where : {
+            email : email
+        },
+        omit : {
+            password : true
+        }
+    })
+}
+
 export const getUserById = async(id :string)=> {
     return await prisma.users.findFirst({
         where : {

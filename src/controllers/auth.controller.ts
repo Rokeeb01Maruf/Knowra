@@ -1,109 +1,298 @@
-import type{ Request, Response } from "express"
-import { 
-    signUpServive, 
+import type { Request, Response } from "express"
+import crypto from "crypto"
+import {
+    signUpServive,
     generateTokenService,
     getUserByEmailService,
     storeOtpService,
     generateOtp
 } from "../services/auth.service.js"
-import { sendVerificationEmail } from "../../utils/email.js"
-import { 
-    storeRefreshToken, 
-    getUserById, 
-    getRefreshToken, 
+import { sendVerificationEmail, sendPasswordEmail } from "../../utils/email.js"
+import {
+    storeRefreshToken,
+    getUserById,
+    getRefreshToken,
     retrieveOtp,
     updateUser,
     deleteOtp,
-    otpTimeLeft
- } from "../repositories/auth.repo.js"
+    otpTimeLeft,
+    getUserByEmailRepo
+} from "../repositories/auth.repo.js"
 import { verifyPassword } from "../../utils/argon.js"
 import { Prisma } from "../../generated/prisma/client.js"
 
-export const signUpController =async(req :Request, res :Response)=>{
+export const signUpController = async (req: Request, res: Response) => {
     const data = req.body
-    try{
+    try {
         const user = await signUpServive(data)
 
         const otp = generateOtp()
         await storeOtpService(user.id, otp, "email")
 
-        try{
+        try {
             await sendVerificationEmail(user.email, otp, user.first_name)
-        }catch(error){
+        } catch (error) {
             console.error("Error sending verification email:", error)
             return res.status(201).json({
-                "success" : true,
-                "message" : "email verfication code sent successfully",
-                "data" : {
-                    id : user.id,
+                "success": true,
+                "message": "email verfication code sent successfully",
+                "data": {
+                    id: user.id,
                 }
             })
         }
 
         return res.status(201).json(
             {
-                "success" : true,
-                "message" : "email verfication code sent successfully",
-                "data" : {
-                    id : user.id,
+                "success": true,
+                "message": "email verfication code sent successfully",
+                "data": {
+                    id: user.id,
                 }
             }
         )
-    }catch(error :any){
-        if(error instanceof Prisma.PrismaClientKnownRequestError){
-            if(error.code="P2002"){
+    } catch (error: any) {
+        if (error instanceof Prisma.PrismaClientKnownRequestError) {
+            if (error.code = "P2002") {
                 return res.status(409).json({
-                    success : false,
-                    message : "user already exist",
-                    errors : "user already signup with this email"
+                    success: false,
+                    message: "user already exist",
+                    errors: "user already signup with this email"
                 })
             }
-        }else{
+        } else {
             console.log(error)
             return res.status(500).json({
-                success : false,
-                message : "internal server error",
-                errors : "server failed to register user"
+                success: false,
+                message: "internal server error",
+                errors: "server failed to register user"
             })
         }
     }
 }
 
-export const signInController = async(req :Request, res :Response) => {
+export const signInController = async (req: Request, res: Response) => {
     const data = req.body
-    try{
+    try {
         const user = await getUserByEmailService(data.email)
-        if(!user) throw new Error("invalid email or password")
-        
-        if(!user.is_email_verified) throw new Error("unverified")
+        if (!user) throw new Error("invalid email or password")
+
+        if (!user.is_email_verified) throw new Error("unverified")
 
         const is_valid = verifyPassword(user.password, data.password)
-        if(!is_valid) throw new Error("invalid email or password")
-        
+        if (!is_valid) throw new Error("invalid email or password")
+
         const tokens = generateTokenService(user)
 
-        await storeRefreshToken({userId : user.id, token : tokens.refresh})
+        await storeRefreshToken({ userId: user.id, token: tokens.refresh })
 
         return res.status(200).json({
-            success : true,
-            message : "user log in successfully",
-            data : {
-                id : user.id,
+            success: true,
+            message: "user log in successfully",
+            data: {
+                id: user.id,
                 tokens
             }
         })
-    }catch(error :any){
-        if(error.message == "invalid email or password"){
+    } catch (error: any) {
+        if (error.message == "invalid email or password") {
             return res.status(400).json({
-                success : false,
-                message : "bad request",
-                errors : "invalid email or password"
+                success: false,
+                message: "bad request",
+                errors: "invalid email or password"
             })
-        }else if(error.message === "unverified"){
+        } else if (error.message === "unverified") {
             return res.status(403).json({
-                success : false,
-                message : "forbidden",
-                errors : "pls verify your email first before signing in"
+                success: false,
+                message: "forbidden",
+                errors: "pls verify your email first before signing in"
+            })
+        } else if (error.message === "inactive user") {
+            return res.status(403).json({
+                success: false,
+                message: "forbidden",
+                errors: "you cannot perform this action"
+            })
+        } else {
+            console.log(error)
+            return res.status(500).json({
+                success: false,
+                message: "internal server error",
+                errors: "server failed to register user"
+            })
+        }
+    }
+}
+
+export const refreshTokenController = async (req: Request, res: Response) => {
+    const payload = (req as any).user
+    const { refresh } = req.body
+    try {
+        const token = await getRefreshToken(payload.userId)
+        if (!token) throw new Error("invalid token")
+        if (String(refresh) != String(token?.token)) throw new Error("invalid token")
+
+        const user = await getUserById(payload.userId)
+        if (!user) throw new Error("invalid token")
+
+        const tokens = generateTokenService({ id: user.id, is_active: user.is_active })
+        await storeRefreshToken({ userId: user.id, token: tokens.refresh })
+
+        return res.status(200).json({
+            success: true,
+            message: "token refreshed successfully",
+            data: {
+                id: user.id,
+                tokens
+            }
+        })
+    } catch (error: any) {
+        if (error.message === "invalid token") {
+            return res.status(400).json({
+                success: false,
+                message: "bad request",
+                errors: "invalid or expired token"
+            })
+        } else {
+            console.log(error)
+            return res.status(500).json({
+                success: false,
+                message: "internal server error",
+                errors: "server failed to refresh token"
+            })
+        }
+    }
+}
+
+export const verifyEmailController = async (req: Request, res: Response) => {
+    const { id, otp } = req.body
+    try {
+        const hashedOtp = await retrieveOtp(id, "email")
+        if (!hashedOtp) throw new Error("invalid or expired otp")
+
+        const is_valid = await verifyPassword(hashedOtp, otp)
+        if (!is_valid) throw new Error("invalid or expired otp")
+
+        const user = await updateUser(id, { is_email_verified: true })
+        const tokens = generateTokenService({ id: id, is_active: user.is_active })
+
+        await deleteOtp(id, "email")
+        await storeRefreshToken({ userId: id, token: tokens.refresh })
+
+        return res.status(200).json({
+            success: true,
+            message: "email verified successfully",
+            data: {
+                id: id,
+                tokens
+            }
+        })
+    } catch (error: any) {
+        if (error.message === "invalid or expired otp") {
+            return res.status(400).json({
+                success: false,
+                message: "bad request",
+                errors: "invalid or expired otp"
+            })
+        }
+
+        return res.status(500).json({
+            success: false,
+            message: "internal server error",
+            errors: "server failed to verify user"
+        })
+    }
+}
+
+export const resendEmailController = async (req: Request, res: Response) => {
+    const { id } = req.body
+
+    try {
+        const user = await getUserById(id)
+        if (!user) throw new Error("invalid user")
+
+        if (user.is_email_verified) throw new Error("already verified")
+        if (!user.is_active) throw new Error("forbidden")
+
+        const timeLeft = await otpTimeLeft(id, "email")
+        if (timeLeft > 240) throw new Error("can't send otp")
+
+        const otp = generateOtp()
+        const storeOtp = await storeOtpService(id, otp, "email")
+
+        await sendVerificationEmail(user.email, otp, user.first_name)
+
+        return res.status(200).json({
+            success: true,
+            message: "otp resent successfully if user with this email exists",
+            data: {}
+        })
+    } catch (error: any) {
+        if (error.message === "already verified") {
+            return res.status(400).json({
+                success: false,
+                message: "bad request",
+                errors: "email already verified"
+            })
+        } else if (error.message === "invalid user") {
+            return res.status(200).json({
+                success: true,
+                message: "otp resent successfully if user with this email exists",
+                data: {}
+            })
+        } else if (error.message === "forbidden") {
+            return res.status(403).json({
+                success: false,
+                message: "forbidden",
+                errors: "you cannot perform this action"
+            })
+        } else if (error.message === "can't send otp") {
+            return res.status(429).json({
+                success: false,
+                message: "too many requests",
+                errors: "please wait for a while before requesting another otp"
+            })
+        } else {
+            console.log(error)
+            return res.status(500).json({
+                success: false,
+                message: "internal server error",
+                errors: "server failed to resend otp"
+            })
+        }
+    }
+}
+
+export const passwordRequestController = async (req: Request, res: Response) => {
+    const { email } = req.body
+
+    try {
+        const user = await getUserByEmailRepo(email)
+        if (!user) throw new Error("invalid user")
+        if (!user.is_email_verified) throw new Error("unverified")
+        if (!user.is_active) throw new Error("inactive user")
+
+        const otp = generateOtp()
+        await storeOtpService(user.id, otp, "password")
+        await sendPasswordEmail(user.email, otp, user.first_name)
+
+        return res.status(200).json({
+            success: true,
+            message: "password reset otp has been sent to email if user with this email exists",
+            data: {}
+        })
+    } catch (error: any) {
+        if (error.message === "invalid user") {
+            return res.status(200).json({
+                success: true,
+                message: "password reset otp has been sent to email if user with this email exists",
+                data: {}
+            })
+        } else if (error.message === "unverified") {
+            return res.status(400).json({
+                success: true,
+                message: "bad request",
+                errors : "please verify your email first"
             })
         }else if(error.message === "inactive user"){
             return res.status(403).json({
@@ -112,151 +301,27 @@ export const signInController = async(req :Request, res :Response) => {
                 errors : "you cannot perform this action"
             })
         }else{
-            console.log(error)
             return res.status(500).json({
                 success : false,
                 message : "internal server error",
-                errors : "server failed to register user"
+                errors : "server failed to send password reset otp"
             })
         }
     }
 }
 
-export const refreshTokenController = async(req :Request, res :Response) => {
-    const payload = (req as any).user
-    const { refresh } = req.body
+export const verifyPasswordOtp = async (req :Request, res :Response) =>{
+    const { otp, id } = req.body
+
     try{
-        const token = await getRefreshToken(payload.userId)
-        if(!token) throw new Error("invalid token")
-        if(String(refresh) != String(token?.token)) throw new Error("invalid token")
-
-        const user = await getUserById(payload.userId)
-        if(!user) throw new Error("invalid token")
-        
-        const tokens = generateTokenService({id : user.id, is_active : user.is_active})
-        await storeRefreshToken({userId : user.id, token : tokens.refresh})
-
-        return res.status(200).json({
-            success : true,
-            message : "token refreshed successfully",
-            data : {
-                id : user.id,
-                tokens
-            }
-        })
-    }catch(error :any){
-        if(error.message === "invalid token"){
-            return res.status(400).json({
-                success : false,
-                message : "bad request",
-                errors : "invalid or expired token"
-            })
-        }else{
-            console.log(error)
-            return res.status(500).json({
-                success : false,
-                message : "internal server error",
-                errors : "server failed to refresh token"
-            })
-        }
-    }
-}
-
-export const verifyEmailController = async(req :Request, res :Response) => {
-    const { id, otp } = req.body
-    try{
-        const hashedOtp = await retrieveOtp(id, "email")
-        if(!hashedOtp) throw new Error("invalid or expired otp")
+        const hashedOtp = await retrieveOtp(id, "password")
+        if(!hashedOtp) throw new Error("invalid")
         
         const is_valid = await verifyPassword(hashedOtp, otp)
-        if(!is_valid) throw new Error("invalid or expired otp")
+        if(!is_valid) throw new Error("invalid")
         
-        const user = await updateUser(id, {is_email_verified : true})
-        const tokens = generateTokenService({id : id, is_active : user.is_active})
-
-        await deleteOtp(id, "email")
-        await storeRefreshToken({userId : id, token : tokens.refresh})
-
-        return res.status(200).json({
-            success : true,
-            message : "email verified successfully",
-            data : {
-                id : id,
-                tokens
-            }
-        })
+        const token = crypto.randomBytes(32).toString("base64url")
     }catch(error :any){
-        if(error.message === "invalid or expired otp"){
-            return res.status(400).json({
-                success : false,
-                message : "bad request",
-                errors : "invalid or expired otp"
-            })
-        }
 
-        return res.status(500).json({
-            success : false,
-            message : "internal server error",
-            errors : "server failed to verify user"
-        })
     }
-}
-
-export const resendEmailController = async(req :Request, res :Response) => {
-    const { id } = req.body
-
-    try{
-        const user = await getUserById(id)
-        if(!user) throw new Error("invalid user")
-        
-        if(user.is_email_verified) throw new Error("already verified")
-        if(!user.is_active) throw new Error("forbidden")
-        
-        const timeLeft = await otpTimeLeft(id, "email")
-        if(timeLeft > 240) throw new Error("can't send otp")
-        
-        const otp = generateOtp()
-        const storeOtp = await storeOtpService(id, otp, "email")
-
-        await sendVerificationEmail(user.email, otp, user.first_name)
-
-        return res.status(200).json({
-            success : true,
-            message : "otp resent successfully if user with this email exists",
-            data : {}
-        })
-    }catch(error :any){
-        if(error.message === "already verified"){
-            return res.status(400).json({
-                success : false,
-                message : "bad request",
-                errors : "email already verified"
-            })
-        }else if(error.message === "invalid user"){
-            return res.status(200).json({
-                success : true,
-                message : "otp resent successfully if user with this email exists",
-                data : {}
-            }) 
-        }else if(error.message === "forbidden"){
-            return res.status(403).json({
-                success : false,
-                message : "forbidden",
-                errors : "you cannot perform this action"
-            })
-        }else if(error.message === "can't send otp"){
-            return res.status(429).json({
-                success : false,
-                message : "too many requests",
-                errors : "please wait for a while before requesting another otp"
-            })
-        }else{
-            console.log(error)
-            return res.status(500).json({
-                success : false,
-                message : "internal server error",
-                errors : "server failed to resend otp"
-            })
-        }
-    }
-}
+} 
