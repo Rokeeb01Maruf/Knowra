@@ -4,7 +4,8 @@ import {
     signinSchema, 
     verifyEmailSchema, 
     verifyEmailResendSchema,
-    passwordRequestSchema
+    passwordRequestSchema,
+    passwordResetSchema
 } from "../../utils/zod.js"
 import { verifyRefreshToken } from "../../utils/jwt.js"
 
@@ -99,6 +100,21 @@ export const verifyPasswordRequest = async(req :Request, res :Response, next :Ne
             errors : is_valid.error.message
         })
     }
-    
+
+    next()
+}
+
+export const verifyPasswordReset = async(req :Request, res :Response, next :NextFunction) => {
+    const data = req.body
+
+    const is_valid = passwordResetSchema.safeParse(data)
+    if(!is_valid.success){
+        return res.status(400).json({
+            success : false,
+            message : "bad request",
+            errors : is_valid.error.message
+        })
+    }
+
     next()
 }

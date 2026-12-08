@@ -17,9 +17,11 @@ import {
     updateUser,
     deleteOtp,
     otpTimeLeft,
-    getUserByEmailRepo
+    getUserByEmailRepo,
+    getToken,
+    useToken
 } from "../repositories/auth.repo.js"
-import { verifyPassword } from "../../utils/argon.js"
+import { hashPassword, verifyPassword } from "../../utils/argon.js"
 import { Prisma } from "../../generated/prisma/client.js"
 
 export const signUpController = async (req: Request, res: Response) => {
@@ -348,4 +350,39 @@ export const verifyPasswordOtpController = async (req :Request, res :Response) =
             })
         }
     }
-} 
+}
+
+export const passwordResetController = async(req :Request, res :Response) => {
+    const { token, password } = req.body
+
+    try{
+        const userToken = await getToken(token, "password")
+        if(!userToken) throw new Error("invalid")
+        
+        if(new Date(Date.now()) > userToken.expires_at) throw new Error("invalid")
+        if(userToken.is_used) throw new Error("invalid")
+        
+        const hashedPassword = await hashPassword(password)
+        const updateToken = await useToken(userToken.id, hashedPassword)
+
+        return res.status(200).json({
+            success : true,
+            message : "password reset successfully",
+            data : {}
+        })
+    }catch(error :any){
+        if(error.message === "invalid"){
+            return res.status(400).json({
+                success : false,
+                message : "bad request",
+                errors : "invalid or expired token"
+            })
+        }else{
+            return res.status(500).json({
+                success : false,
+                message : "internal server error",
+                error : "server failed to reset password"
+            })
+        }
+    }
+}

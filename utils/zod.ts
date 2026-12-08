@@ -24,3 +24,8 @@ export const verifyEmailResendSchema = z.object({
 export const passwordRequestSchema = z.object({
     email : z.email()
 })
+
+export const passwordResetSchema = z.object({
+    token : z.string(),
+    password : z.string().min(8)
+})

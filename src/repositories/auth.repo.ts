@@ -115,6 +115,7 @@ export const storePasswordToken = async(userId :string, token :string, expiresAt
         },
         update : {
             token : token,
+            is_used : false,
             expires_at : expiresAt
         },
         create : {
@@ -122,6 +123,31 @@ export const storePasswordToken = async(userId :string, token :string, expiresAt
             token : token,
             token_type : "password",
             expires_at : expiresAt
+        }
+    })
+}
+
+export const getToken = async(token :string, type :string) => {
+    return await prisma.token.findFirst({
+        where : {
+            token : token,
+            tokenType : type
+        }
+    })
+}
+
+export const useToken = async(id :string, password :string) => {
+    return await prisma.token.update({
+        where : {
+            id : id
+        },
+        data : {
+            is_used : true,
+            users : {
+                update : {
+                    password : password
+                }
+            }
         }
     })
 }
