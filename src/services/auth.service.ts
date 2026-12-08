@@ -1,6 +1,6 @@
 import { hashPassword} from "../../utils/argon.js"
 import type{ userType, generateUserTokentype } from "../../utils/types.js"
-import { storeUserData, getUserByEmail } from "../repositories/auth.repo.js"
+import { storeUserData, getUserByEmail, storePasswordToken } from "../repositories/auth.repo.js"
 import { generateToken } from "../../utils/jwt.js"
 import { storeOtp } from "../repositories/auth.repo.js"
 import crypto from "crypto"
@@ -31,5 +31,5 @@ export const generateOtp =()=> {
 
 export const storePasswordTokenService = async (userId: string, token :string) => {
     const expiresAt = new Date(Date.now() + 5 + 60*1000)
-    
+    return await storePasswordToken(userId, token, expiresAt)
 }

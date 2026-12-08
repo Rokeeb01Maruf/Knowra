@@ -5,7 +5,8 @@ import {
     generateTokenService,
     getUserByEmailService,
     storeOtpService,
-    generateOtp
+    generateOtp,
+    storePasswordTokenService
 } from "../services/auth.service.js"
 import { sendVerificationEmail, sendPasswordEmail } from "../../utils/email.js"
 import {
@@ -320,8 +321,31 @@ export const verifyPasswordOtp = async (req :Request, res :Response) =>{
         const is_valid = await verifyPassword(hashedOtp, otp)
         if(!is_valid) throw new Error("invalid")
         
-        const token = crypto.randomBytes(32).toString("base64url")
-    }catch(error :any){
+        const code = crypto.randomBytes(32).toString("base64url")
+        const token = await storePasswordTokenService(id, code)
 
+        return res.status(200).json({
+            success : true,
+            message : "otp verified successfully",
+            data : {
+                id : token.user_id,
+                token : token.token
+            }
+        })
+    }catch(error :any){
+        if(error.message === "invalid"){
+            return res.status(400).json({
+                success : false,
+                message : "bad request",
+                errors : "invalid or expired token"
+            })
+        }else{
+            console.log(error)
+            return res.status(500).json({
+                success : false,
+                message : "internal server error",
+                errors : "server failed to verify token"
+            })
+        }
     }
 } 

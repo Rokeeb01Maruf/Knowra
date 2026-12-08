@@ -107,7 +107,7 @@ export const updateUser = async(userId :string, data :object) => {
     return user
 }
 
-export const storePasswordToken = async(userId :string, token :string, expiresAt :string) =>{
+export const storePasswordToken = async(userId :string, token :string, expiresAt :Date) =>{
     return await prisma.token.upsert({
         where : {
             user_id : userId,
@@ -119,7 +119,9 @@ export const storePasswordToken = async(userId :string, token :string, expiresAt
         },
         create : {
             user_id : userId,
-            token : token
+            token : token,
+            token_type : "password",
+            expires_at : expiresAt
         }
     })
 }
