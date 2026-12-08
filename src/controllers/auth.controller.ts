@@ -208,20 +208,20 @@ export const verifyEmailController = async (req: Request, res: Response) => {
 }
 
 export const resendEmailController = async (req: Request, res: Response) => {
-    const { id } = req.body
+    const { email } = req.body
 
     try {
-        const user = await getUserById(id)
+        const user = await getUserByEmailRepo(email)
         if (!user) throw new Error("invalid user")
 
         if (user.is_email_verified) throw new Error("already verified")
         if (!user.is_active) throw new Error("forbidden")
 
-        const timeLeft = await otpTimeLeft(id, "email")
+        const timeLeft = await otpTimeLeft(user.id, "email")
         if (timeLeft > 240) throw new Error("can't send otp")
 
         const otp = generateOtp()
-        const storeOtp = await storeOtpService(id, otp, "email")
+        const storeOtp = await storeOtpService(user.id, otp, "email")
 
         await sendVerificationEmail(user.email, otp, user.first_name)
 
