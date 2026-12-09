@@ -151,3 +151,11 @@ export const useToken = async(id :string, password :string) => {
         }
     })
 }
+
+export const getUserByIdWithPassword = async(userId :string) => {
+    return await prisma.users.findFirst({
+        where : {
+            id : userId
+        }
+    })
+}

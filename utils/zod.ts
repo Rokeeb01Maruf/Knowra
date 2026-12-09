@@ -25,3 +25,8 @@ export const passwordResetSchema = z.object({
     token : z.string(),
     password : z.string().min(8)
 })
+
+export const passwordChangeSchema = z.object({
+    old_password : z.string(),
+    new_password : z.string().min(8)
+})

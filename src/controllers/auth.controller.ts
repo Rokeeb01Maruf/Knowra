@@ -19,10 +19,12 @@ import {
     otpTimeLeft,
     getUserByEmailRepo,
     getToken,
-    useToken
+    useToken,
+    getUserByIdWithPassword
 } from "../repositories/auth.repo.js"
 import { hashPassword, verifyPassword } from "../../utils/argon.js"
 import { Prisma } from "../../generated/prisma/client.js"
+import { userInfo } from "os";
 
 export const signUpController = async (req: Request, res: Response) => {
     const data = req.body
@@ -395,6 +397,48 @@ export const passwordResetController = async(req :Request, res :Response) => {
                 success : false,
                 message : "internal server error",
                 error : "server failed to reset password"
+            })
+        }
+    }
+}
+
+export const changePasswordController = async (req :Request, res :Response)=>{
+    const payload = (req as any).user
+    const { old_password, new_password } = req.body
+
+    try{
+        const user = await getUserByIdWithPassword(payload.userId)
+        if(!user || !user.is_active) throw new Error("not found")
+        
+        const is_valid = await verifyPassword(user.password, old_password)
+        if(!is_valid) throw new Error("incorrect password")
+        
+        const hashedPassword = await hashPassword(new_password)
+        const updatePassword = await updateUser(user.id, {password : hashedPassword})
+
+        return res.status(200).json({
+            success : true,
+            message : "password updated successfully",
+            data : {}
+        })
+    }catch(error : any){
+        if(error.message === "not found"){
+            return res.status(403).json({
+                success : false,
+                message : "forbidden",
+                errors : "you cannot perform this action"
+            })
+        }else if(error.message === "incorrect password"){
+            return res.status(400).json({
+                success : false,
+                message : "bad request",
+                errors : "pls provide a correct password"
+            })
+        }else{
+            return res.status(500).json({
+                success : false,
+                message : "internal server error",
+                errors : "server failed to change password"
             })
         }
     }

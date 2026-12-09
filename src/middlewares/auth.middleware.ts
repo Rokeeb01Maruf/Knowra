@@ -4,9 +4,10 @@ import {
     signinSchema, 
     verifyEmailSchema, 
     verifyEmailResendSchema,
-    passwordResetSchema
+    passwordResetSchema,
+    passwordChangeSchema
 } from "../../utils/zod.js"
-import { verifyRefreshToken } from "../../utils/jwt.js"
+import { verifyRefreshToken, verifyAccessToken } from "../../utils/jwt.js"
 
 export const signUpMiddleware = async(req :Request, res :Response, next :NextFunction) => {
     const data = req.body
@@ -101,4 +102,34 @@ export const verifyPasswordReset = async(req :Request, res :Response, next :Next
     }
 
     next()
+}
+
+export const verifyPasswordChange = async(req :Request, res :Response, next :NextFunction) => {
+    const data = req.body
+
+    const is_valid = passwordChangeSchema.safeParse(data)
+    if(!is_valid.success) return res.status(400).json({
+        success : false,
+        message : "bad requests",
+        errors : is_valid.error.message
+    })
+
+}
+
+export const authorizeUserMiddleware = async(req :Request, res :Response, next :NextFunction) => {
+    try{
+        const token = req.get("authorization")?.split(" ")[1]
+        if(!token) throw new Error("invalid")
+        const payload = verifyAccessToken(token);
+        (req as any).user = payload
+
+        next()
+    }catch(error){
+        console.log(error)
+        return res.status(401).json({
+            success : false,
+            message : "unauthorized",
+            errors : "pls provide a valid token"
+        })
+    }
 }
