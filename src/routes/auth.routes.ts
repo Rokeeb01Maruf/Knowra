@@ -5,7 +5,9 @@ import {
     refreshTokenMiddleware, 
     verifyEmailOtpMiddleware, 
     verifyEmailResendMiddleware,
-    verifyPasswordReset
+    verifyPasswordReset,
+    verifyPasswordChange,
+    authorizeUserMiddleware
 } from "../middlewares/auth.middleware.js"
 import { 
     signUpController, 
@@ -15,7 +17,8 @@ import {
     resendEmailController,
     passwordRequestController,
     verifyPasswordOtpController,
-    passwordResetController
+    passwordResetController,
+    changePasswordController
 } from "../controllers/auth.controller.js"
 
 const router = Router()
@@ -28,5 +31,6 @@ router.patch("/email/resend", verifyEmailResendMiddleware, resendEmailController
 router.post("/password/request", verifyEmailResendMiddleware, passwordRequestController)
 router.post("/password/verify", verifyEmailOtpMiddleware, verifyPasswordOtpController)
 router.patch("/password/reset", verifyPasswordReset, passwordResetController)
+router.patch("/password/change", verifyPasswordChange, authorizeUserMiddleware, passwordResetController)
 
 export default router
