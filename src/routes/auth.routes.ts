@@ -31,6 +31,6 @@ router.patch("/email/resend", verifyEmailResendMiddleware, resendEmailController
 router.post("/password/request", verifyEmailResendMiddleware, passwordRequestController)
 router.post("/password/verify", verifyEmailOtpMiddleware, verifyPasswordOtpController)
 router.patch("/password/reset", verifyPasswordReset, passwordResetController)
-router.patch("/password/change", verifyPasswordChange, authorizeUserMiddleware, passwordResetController)
+router.patch("/password/change", verifyPasswordChange, authorizeUserMiddleware, changePasswordController)
 
 export default router

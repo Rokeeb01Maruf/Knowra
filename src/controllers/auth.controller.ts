@@ -405,7 +405,6 @@ export const passwordResetController = async(req :Request, res :Response) => {
 export const changePasswordController = async (req :Request, res :Response)=>{
     const payload = (req as any).user
     const { old_password, new_password } = req.body
-
     try{
         const user = await getUserByIdWithPassword(payload.userId)
         if(!user || !user.is_active) throw new Error("not found")

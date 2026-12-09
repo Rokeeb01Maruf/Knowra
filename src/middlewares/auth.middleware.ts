@@ -97,7 +97,7 @@ export const verifyPasswordReset = async(req :Request, res :Response, next :Next
         return res.status(400).json({
             success : false,
             message : "bad request",
-            errors : is_valid.error.message
+            errors : is_valid.error.issues
         })
     }
 
@@ -111,8 +111,10 @@ export const verifyPasswordChange = async(req :Request, res :Response, next :Nex
     if(!is_valid.success) return res.status(400).json({
         success : false,
         message : "bad requests",
-        errors : is_valid.error.message
+        errors : is_valid.error.issues
     })
+
+    next()
 
 }
 
