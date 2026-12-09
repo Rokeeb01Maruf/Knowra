@@ -24,7 +24,6 @@ import {
 } from "../repositories/auth.repo.js"
 import { hashPassword, verifyPassword } from "../../utils/argon.js"
 import { Prisma } from "../../generated/prisma/client.js"
-import { userInfo } from "os";
 
 export const signUpController = async (req: Request, res: Response) => {
     const data = req.body
@@ -93,7 +92,7 @@ export const signInController = async (req: Request, res: Response) => {
 
         return res.status(200).json({
             success: true,
-            message: "user log in successfully",
+            message: "user sign in successfully",
             data: {
                 id: user.id,
                 tokens
@@ -123,7 +122,7 @@ export const signInController = async (req: Request, res: Response) => {
             return res.status(500).json({
                 success: false,
                 message: "internal server error",
-                errors: "server failed to register user"
+                errors: "server failed to sign user in"
             })
         }
     }
@@ -230,7 +229,9 @@ export const resendEmailController = async (req: Request, res: Response) => {
         return res.status(200).json({
             success: true,
             message: "otp resent successfully if user with this email exists",
-            data: {}
+            data: {
+                id : user.id
+            }
         })
     } catch (error: any) {
         if (error.message === "already verified") {
