@@ -33,6 +33,6 @@ router.post("/password/request", verifyEmailResendMiddleware, passwordRequestCon
 router.post("/password/verify", verifyEmailOtpMiddleware, verifyPasswordOtpController)
 router.patch("/password/reset", verifyPasswordReset, passwordResetController)
 router.patch("/password/change", verifyPasswordChange, authorizeUserMiddleware, changePasswordController)
-router.post("/signout", authorizeUserMiddleware, signOutController)
+router.post("/signout", refreshTokenMiddleware, signOutController)
 
 export default router
