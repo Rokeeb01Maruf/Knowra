@@ -28,3 +28,5 @@ const PORT = process.env.PORT
 app.listen(PORT, ()=>{
     console.log(`sever is working on http://127.0.0.1:${PORT}`)
 })
+
+export default app
