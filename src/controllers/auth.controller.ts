@@ -169,25 +169,27 @@ export const refreshTokenController = async (req: Request, res: Response) => {
 }
 
 export const verifyEmailController = async (req: Request, res: Response) => {
-    const { id, otp } = req.body
+    const { email, otp } = req.body
     try {
-        const hashedOtp = await retrieveOtp(id, "email")
+        const user = await getUserByEmailRepo(email)
+        if(!user) throw new Error("invalid or expired")
+        const hashedOtp = await retrieveOtp(user.id, "email")
         if (!hashedOtp) throw new Error("invalid or expired otp")
 
         const is_valid = await verifyPassword(hashedOtp, otp)
         if (!is_valid) throw new Error("invalid or expired otp")
 
-        const user = await updateUser(id, { is_email_verified: true })
-        const tokens = generateTokenService({ id: id, is_active: user.is_active })
+        const updatedUser = await updateUser(user.id, { is_email_verified: true })
+        const tokens = generateTokenService({ id: user.id, is_active: user.is_active })
 
-        await deleteOtp(id, "email")
-        await storeRefreshToken({ userId: id, token: tokens.refresh })
+        await deleteOtp(user.id, "email")
+        await storeRefreshToken({ userId: user.id, token: tokens.refresh })
 
         return res.status(200).json({
             success: true,
             message: "email verified successfully",
             data: {
-                id: id,
+                id: user.id,
                 tokens
             }
         })
