@@ -276,7 +276,7 @@ export const passwordRequestController = async (req: Request, res: Response) => 
         if (!user) throw new Error("invalid user")
         if (!user.is_email_verified) throw new Error("unverified")
         if (!user.is_active) throw new Error("inactive user")
-        
+
         const timeLeft = await otpTimeLeft(user.id, "password")
         if (timeLeft > 240) throw new Error("can't send otp")
 
@@ -300,93 +300,166 @@ export const passwordRequestController = async (req: Request, res: Response) => 
             return res.status(400).json({
                 success: true,
                 message: "bad request",
-                errors : "please verify your email first"
+                errors: "please verify your email first"
             })
-        }else if(error.message === "inactive user"){
+        } else if (error.message === "inactive user") {
             return res.status(403).json({
-                success : false,
-                message : "forbidden",
-                errors : "you cannot perform this action"
+                success: false,
+                message: "forbidden",
+                errors: "you cannot perform this action"
             })
-        }else if(error.message === "can't send otp"){
+        } else if (error.message === "can't send otp") {
             return res.status(429).json({
-                success : false,
-                message : "too many requests",
-                errors : "please wait for a while before requesting another otp"
+                success: false,
+                message: "too many requests",
+                errors: "please wait for a while before requesting another otp"
             })
-        }else{
+        } else {
             return res.status(500).json({
-                success : false,
-                message : "internal server error",
-                errors : "server failed to send password reset otp"
+                success: false,
+                message: "internal server error",
+                errors: "server failed to send password reset otp"
             })
         }
     }
 }
 
-export const verifyPasswordOtpController = async (req :Request, res :Response) =>{
+export const verifyPasswordOtpController = async (req: Request, res: Response) => {
     const { otp, email } = req.body
 
-    try{
+    try {
         const user = await getUserByEmailService(email)
-        if(!user) throw new Error("invalid")
+        if (!user) throw new Error("invalid")
 
         const hashedOtp = await retrieveOtp(user.id, "password")
-        if(!hashedOtp) throw new Error("invalid")
-        
+        if (!hashedOtp) throw new Error("invalid")
+
         const is_valid = await verifyPassword(hashedOtp, otp)
-        if(!is_valid) throw new Error("invalid")
-        
+        if (!is_valid) throw new Error("invalid")
+
         const code = crypto.randomBytes(32).toString("base64url")
         const token = await storePasswordTokenService(user.id, code)
 
         return res.status(200).json({
-            success : true,
-            message : "otp verified successfully",
-            data : {
-                id : token.user_id,
-                token : token.token
+            success: true,
+            message: "otp verified successfully",
+            data: {
+                id: token.user_id,
+                token: token.token
             }
         })
-    }catch(error :any){
-        if(error.message === "invalid"){
+    } catch (error: any) {
+        if (error.message === "invalid") {
             return res.status(400).json({
-                success : false,
-                message : "bad request",
-                errors : "invalid or expired token"
+                success: false,
+                message: "bad request",
+                errors: "invalid or expired token"
             })
-        }else{
+        } else {
             console.log(error)
             return res.status(500).json({
-                success : false,
-                message : "internal server error",
-                errors : "server failed to verify token"
+                success: false,
+                message: "internal server error",
+                errors: "server failed to verify token"
             })
         }
     }
 }
 
-export const passwordResetController = async(req :Request, res :Response) => {
+export const passwordResetController = async (req: Request, res: Response) => {
     const { token, password } = req.body
 
-    try{
+    try {
         const userToken = await getToken(token)
-        if(!userToken) throw new Error("invalid")
-        
-        if(new Date(Date.now()) > userToken.expires_at) throw new Error("invalid")
-        if(userToken.is_used) throw new Error("invalid")
-        
+        if (!userToken) throw new Error("invalid")
+
+        if (new Date(Date.now()) > userToken.expires_at) throw new Error("invalid")
+        if (userToken.is_used) throw new Error("invalid")
+
         const hashedPassword = await hashPassword(password)
         await useToken(userToken.id, hashedPassword)
 
         return res.status(200).json({
+            success: true,
+            message: "password reset successfully",
+            data: {}
+        })
+    } catch (error: any) {
+        console.log(error)
+        if (error.message === "invalid") {
+            return res.status(400).json({
+                success: false,
+                message: "bad request",
+                errors: "invalid or expired token"
+            })
+        } else {
+            return res.status(500).json({
+                success: false,
+                message: "internal server error",
+                error: "server failed to reset password"
+            })
+        }
+    }
+}
+
+export const changePasswordController = async (req: Request, res: Response) => {
+    const payload = (req as any).user
+    const { old_password, new_password } = req.body
+    try {
+        const user = await getUserByIdWithPassword(payload.userId)
+        if (!user || !user.is_active) throw new Error("not found")
+
+        const is_valid = await verifyPassword(user.password, old_password)
+        if (!is_valid) throw new Error("incorrect password")
+
+        const hashedPassword = await hashPassword(new_password)
+        const updatePassword = await updateUser(user.id, { password: hashedPassword })
+
+        return res.status(200).json({
+            success: true,
+            message: "password updated successfully",
+            data: {}
+        })
+    } catch (error: any) {
+        if (error.message === "not found") {
+            return res.status(403).json({
+                success: false,
+                message: "forbidden",
+                errors: "you cannot perform this action"
+            })
+        } else if (error.message === "incorrect password") {
+            return res.status(400).json({
+                success: false,
+                message: "bad request",
+                errors: "pls provide a correct password"
+            })
+        } else {
+            return res.status(500).json({
+                success: false,
+                message: "internal server error",
+                errors: "server failed to change password"
+            })
+        }
+    }
+}
+
+export const signOutController = async (req: Request, res: Response) => {
+    const payload = (req as any).user
+    try{
+        const user = await getUserById(payload.userId)
+        if (!user) throw new Error("invalid token")
+    
+        const tokens = generateTokenService({ id: user.id, is_active: user.is_active })
+        await storeRefreshToken({ userId: user.id, token: tokens.refresh })
+    
+        return res.status(200).json({
             success : true,
-            message : "password reset successfully",
+            message : "user signed out successfully",
             data : {}
         })
     }catch(error :any){
         console.log(error)
-        if(error.message === "invalid"){
+        if(error.message === "invalid token"){
             return res.status(400).json({
                 success : false,
                 message : "bad request",
@@ -396,48 +469,7 @@ export const passwordResetController = async(req :Request, res :Response) => {
             return res.status(500).json({
                 success : false,
                 message : "internal server error",
-                error : "server failed to reset password"
-            })
-        }
-    }
-}
-
-export const changePasswordController = async (req :Request, res :Response)=>{
-    const payload = (req as any).user
-    const { old_password, new_password } = req.body
-    try{
-        const user = await getUserByIdWithPassword(payload.userId)
-        if(!user || !user.is_active) throw new Error("not found")
-        
-        const is_valid = await verifyPassword(user.password, old_password)
-        if(!is_valid) throw new Error("incorrect password")
-        
-        const hashedPassword = await hashPassword(new_password)
-        const updatePassword = await updateUser(user.id, {password : hashedPassword})
-
-        return res.status(200).json({
-            success : true,
-            message : "password updated successfully",
-            data : {}
-        })
-    }catch(error : any){
-        if(error.message === "not found"){
-            return res.status(403).json({
-                success : false,
-                message : "forbidden",
-                errors : "you cannot perform this action"
-            })
-        }else if(error.message === "incorrect password"){
-            return res.status(400).json({
-                success : false,
-                message : "bad request",
-                errors : "pls provide a correct password"
-            })
-        }else{
-            return res.status(500).json({
-                success : false,
-                message : "internal server error",
-                errors : "server failed to change password"
+                errors  : "server failed to sign out user"
             })
         }
     }
