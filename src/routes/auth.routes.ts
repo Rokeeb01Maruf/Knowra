@@ -18,7 +18,8 @@ import {
     passwordRequestController,
     verifyPasswordOtpController,
     passwordResetController,
-    changePasswordController
+    changePasswordController,
+    signOutController
 } from "../controllers/auth.controller.js"
 
 const router = Router()
@@ -32,5 +33,6 @@ router.post("/password/request", verifyEmailResendMiddleware, passwordRequestCon
 router.post("/password/verify", verifyEmailOtpMiddleware, verifyPasswordOtpController)
 router.patch("/password/reset", verifyPasswordReset, passwordResetController)
 router.patch("/password/change", verifyPasswordChange, authorizeUserMiddleware, changePasswordController)
+router.post("/signout", authorizeUserMiddleware, signOutController)
 
 export default router
