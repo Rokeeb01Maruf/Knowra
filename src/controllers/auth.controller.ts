@@ -90,12 +90,21 @@ export const signInController = async (req: Request, res: Response) => {
 
         await storeRefreshToken({ userId: user.id, token: tokens.refresh })
 
+        res.cookie("refresh", tokens.refresh, {
+            httpOnly : true,
+            sameSite : "none",
+            secure : true,
+            maxAge : 2 * 24 * 60 * 60 * 1000
+        })
+
         return res.status(200).json({
             success: true,
             message: "user sign in successfully",
             data: {
                 id: user.id,
-                tokens
+                tokens : {
+                    access : tokens.access
+                }
             }
         })
     } catch (error: any) {
@@ -142,12 +151,21 @@ export const refreshTokenController = async (req: Request, res: Response) => {
         const tokens = generateTokenService({ id: user.id, is_active: user.is_active })
         await storeRefreshToken({ userId: user.id, token: tokens.refresh })
 
+        res.cookie("refresh", tokens.refresh, {
+            httpOnly: true,
+            sameSite: "none",
+            secure: true,
+            maxAge: 2 * 24 * 60 * 60 * 1000
+        })
+
         return res.status(200).json({
             success: true,
             message: "token refreshed successfully",
             data: {
                 id: user.id,
-                tokens
+                tokens : {
+                    access : tokens.access
+                }
             }
         })
     } catch (error: any) {
@@ -180,17 +198,26 @@ export const verifyEmailController = async (req: Request, res: Response) => {
         if (!is_valid) throw new Error("invalid or expired otp")
 
         const updatedUser = await updateUser(user.id, { is_email_verified: true })
-        const tokens = generateTokenService({ id: user.id, is_active: user.is_active })
+        const tokens = generateTokenService({ id: updatedUser.id, is_active: updatedUser.is_active })
 
         await deleteOtp(user.id, "email")
-        await storeRefreshToken({ userId: user.id, token: tokens.refresh })
+        await storeRefreshToken({ userId: updatedUser.id, token: tokens.refresh })
+
+        res.cookie("refresh", tokens.refresh, {
+            httpOnly: true,
+            sameSite: "none",
+            secure: true,
+            maxAge: 2 * 24 * 60 * 60 * 1000
+        })
 
         return res.status(200).json({
             success: true,
             message: "email verified successfully",
             data: {
-                id: user.id,
-                tokens
+                id: updatedUser.id,
+                tokens : {
+                    access : tokens.access
+                }
             }
         })
     } catch (error: any) {
