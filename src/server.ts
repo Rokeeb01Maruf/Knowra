@@ -8,10 +8,10 @@ import redis from "../config/redis.js"
 dontenv.config()
 const app = express()
 
-// app.use(cors({
-//     origin : process.env.FRONTEND,
-//     credentials : true
-// }))
+app.use(cors({
+    origin : process.env.FRONTEND,
+    credentials : true
+}))
 
 app.use(express.json())
 
