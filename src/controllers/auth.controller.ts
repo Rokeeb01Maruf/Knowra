@@ -180,7 +180,7 @@ export const refreshTokenController = async (req: Request, res: Response) => {
             return res.status(500).json({
                 success: false,
                 message: "internal server error",
-                errors: "server failed to refresh token"
+                errors: "server failed to refresh user token"
             })
         }
     }
@@ -328,7 +328,7 @@ export const passwordRequestController = async (req: Request, res: Response) => 
             })
         } else if (error.message === "unverified") {
             return res.status(400).json({
-                success: true,
+                success: false,
                 message: "bad request",
                 errors: "please verify your email first"
             })
@@ -481,7 +481,13 @@ export const signOutController = async (req: Request, res: Response) => {
     
         const tokens = generateTokenService({ id: user.id, is_active: user.is_active })
         await storeRefreshToken({ userId: user.id, token: tokens.refresh })
-    
+
+        res.cookie("refresh", "",{
+            httpOnly : true,
+            path : "/",
+            sameSite : "none"
+        })
+
         return res.status(200).json({
             success : true,
             message : "user signed out successfully",
