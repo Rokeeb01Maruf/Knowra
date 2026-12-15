@@ -94,7 +94,7 @@ model languages{
   id String @id @default(uuid()) @db.Uuid
   profile_id String @db.Uuid
   name String @db.VarChar(50)
-  level proficiencyLevel
+  level proficiencyLevel @default(intermediate)
   created_at DateTime @default(now())
   updated_at DateTime @updatedAt
 
@@ -106,7 +106,7 @@ model skills{
   profileId String @db.Uuid
   categoryId String @db.Uuid
   name String @db.VarChar(50)
-  level proficiencyLevel
+  level proficiencyLevel @default(intermediate)
   created_at DateTime @default(now())
   updated_at DateTime @updatedAt
 

@@ -31,34 +31,14 @@ export const passwordChangeSchema = z.object({
     new_password: z.string().min(8)
 })
 
-
-z.object({
-    project: z.object({
-        title: z.string(),
-        descripion: z.string(),
-        link: z.url().optional()
-    }).optional(),
-    languages: z.array(
-        z.object({
-            name: z.string(),
-            level: z.enum(["beginner", "intermediate", "advance"])
-        })
-    ),
-    skills : z.array(
-        z.object({
-            categoryId : z.uuid(),
-            name : z.string().max(50),
-            level : z.enum(["beginner", "intermediate", "advance"])
-        })
-    )
-})
-
 export const createProfileSchema = z.object({
+    bio : z.string(),
     project_title : z.string().max(50).optional(),
     project_description : z.string().optional(),
     project_link : z.url().optional(),
     language_name : z.string(),
     language_level : z.enum(["beginner", "intermediate", "advance"]),
+    skill_category : z.uuid(),
     skill_name : z.string(),
     skill_level : z.enum(["beginner", "intermediate", "advance"])
 })

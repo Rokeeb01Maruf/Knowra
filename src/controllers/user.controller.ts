@@ -3,11 +3,12 @@ import { getUserByIdRepo } from "../repositories/user.repo.js";
 import { uploadImageService } from "../services/user.service.js";
 
 export const createProfileController =async(req :Request, res :Response)=> {
-    const { userId } = (req as any).user.userId
+    const { userId } = (req as any).user
     const data = req.body
     try{
         const is_user_exist = await getUserByIdRepo(userId)
         if(is_user_exist) throw new Error("found");
+        data.userId = userId
 
         const files = req.files as {[fieldname: string]: Express.Multer.File[]};
         const toBeUploaded :{key :string, file : Buffer, folder :string}[] = []

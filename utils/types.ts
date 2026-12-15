@@ -18,12 +18,15 @@ export interface organizeProfileType {
     project_link: string | undefined,
     language_name: string,
     language_level: string,
+    skill_category: string,
     skill_name: string,
     skill_level: string,
     imageUrl: string,
     coverUrl: string,
     profileUrl: string
 }
+
+type Level = "beginner" | "intermediate" | "advance"
 
 export interface createProfileType {
     user_id: string,
@@ -38,10 +41,11 @@ export interface createProfileType {
     },
     languages: {
         name: string,
-        level: string
+        level: Level
     },
     skills: {
+        name : string,
         categoryId: string,
-        level: string
+        level: Level
     }
 }

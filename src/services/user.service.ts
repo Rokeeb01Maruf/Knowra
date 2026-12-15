@@ -36,7 +36,8 @@ export const arrangeProfileData = (data: organizeProfileType) => {
                 level: data.language_level
             },
             skills: {
-                categoryId: data.skill_name,
+                categoryId: data.skill_category,
+                name : data.skill_name,
                 level: data.skill_level
             }
         }
@@ -50,8 +51,10 @@ export const arrangeProfileData = (data: organizeProfileType) => {
                 name: data.language_name,
                 level: data.language_level
             },
+            projects : undefined,
             skills: {
-                categoryId: data.skill_name,
+                categoryId: data.skill_category,
+                name : data.skill_name,
                 level: data.skill_level
             }
         }
