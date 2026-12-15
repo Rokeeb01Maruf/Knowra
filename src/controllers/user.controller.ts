@@ -22,15 +22,15 @@ export const createProfileController = async(req :Request, res :Response) => {
         }
         if(files.cover?.[0]){
             toBeUploaded.push({
-                key : "profileUrl",
+                key : "coverUrl",
                 file : files.cover?.[0].buffer,
                 folder : "knowra/covers"
             })
         }
-        if(files.profile?.[0]){
+        if(files.project?.[0]){
             toBeUploaded.push({
                 key : "imageUrl",
-                file : files.profile?.[0].buffer,
+                file : files.project?.[0].buffer,
                 folder : "knowra/projects"
             })
         }
