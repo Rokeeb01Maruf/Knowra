@@ -31,7 +31,8 @@ export const passwordChangeSchema = z.object({
     new_password: z.string().min(8)
 })
 
-export const createProfileSchema = z.object({
+
+z.object({
     project: z.object({
         title: z.string(),
         descripion: z.string(),
@@ -50,4 +51,14 @@ export const createProfileSchema = z.object({
             level : z.enum(["beginner", "intermediate", "advance"])
         })
     )
+})
+
+export const createProfileSchema = z.object({
+    project_title : z.string().max(50).optional(),
+    project_description : z.string().optional(),
+    project_link : z.url().optional(),
+    language_name : z.string(),
+    language_level : z.enum(["beginner", "intermediate", "advance"]),
+    skill_name : z.string(),
+    skill_level : z.enum(["beginner", "intermediate", "advance"])
 })
