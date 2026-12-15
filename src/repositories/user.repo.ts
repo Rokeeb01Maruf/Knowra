@@ -1,4 +1,5 @@
 import prisma from "../../config/prisma.js"
+import { prismaVersion } from "../../generated/prisma/internal/prismaNamespace.js";
 import type { createProfileType } from "../../utils/types.js"
 
 export const getUserByIdRepo = async(userId :string) => {
@@ -39,4 +40,8 @@ export const createUserProfile = async(data :createProfileType) => {
             }
         }
     })
+}
+
+export const getAllCategoriesRepo = async() => {
+    return await prisma.categories.findMany()
 }

@@ -1,8 +1,8 @@
 import type { Request, Response } from "express"
-import { getUserByIdRepo } from "../repositories/user.repo.js";
+import { getAllCategoriesRepo, getUserByIdRepo } from "../repositories/user.repo.js";
 import { uploadImageService } from "../services/user.service.js";
 
-export const createProfileController =async(req :Request, res :Response)=> {
+export const createProfileController = async(req :Request, res :Response) => {
     const { userId } = (req as any).user
     const data = req.body
     try{
@@ -52,5 +52,25 @@ export const createProfileController =async(req :Request, res :Response)=> {
 
     }catch(error :any){
 
+    }
+}
+
+export const getAllSkillsCategoriesController = async(req :Request, res :Response) => {
+    try{
+        const categories = await getAllCategoriesRepo()
+        return res.status(200).json({
+            success : true,
+            message : "all categories fetched successfully",
+            data : {
+                categories : categories
+            }
+        })
+    }catch(error :any){
+        console.log(error)
+        return res.status(500).json({
+            success : false,
+            message : "internal server error",
+            errors : "server failed to fetch categories"
+        })
     }
 }
