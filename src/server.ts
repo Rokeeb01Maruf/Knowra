@@ -2,6 +2,7 @@ import express from "express"
 import dontenv from "dotenv"
 import type{Request, Response} from "express"
 import authRouter from "./routes/auth.routes.js"
+import userRouter from "./routes/user.routes.js"
 import cors from "cors"
 import redis from "../config/redis.js"
 import cookieParser from "cookie-parser"
@@ -25,6 +26,7 @@ app.get("/", (req:Request, res:Response)=>{
 })
 
 app.use("/api/v1/auth", authRouter)
+app.use("/api/v1/users", userRouter)
 
 const PORT = process.env.PORT
 
