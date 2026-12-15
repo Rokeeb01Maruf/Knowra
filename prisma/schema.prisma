@@ -84,7 +84,7 @@ model projects{
 }
 
 enum proficiencyLevel{
-  basic
+  beginner
   intermediate
   advance
 }
