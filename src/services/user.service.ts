@@ -1,0 +1,59 @@
+import cloudinary from "../../config/cloudinary.js"
+import type { UploadApiResponse } from "cloudinary";
+import type { organizeProfileType } from "../../utils/types.js"
+
+export const uploadImageService = (folder: string, buffer: Buffer): Promise<UploadApiResponse> => {
+    return new Promise((resolve, reject) => {
+        cloudinary.uploader.upload_stream({
+            folder: folder,
+            resource_type: "image"
+        },
+            (error, result) => {
+                if (error) return reject(error)
+                if (!result) return reject(new Error("cloudinary returns no uploaded result"))
+
+                resolve(result)
+            }
+        ).end(buffer)
+    })
+}
+
+export const arrangeProfileData = (data: organizeProfileType) => {
+    if (data.project_title) {
+        return {
+            user_id : data.userId,
+            profile_url : data.profileUrl,
+            cover_url : data.coverUrl,
+            bio : data.bio,
+            project: {
+                title: data.project_title,
+                descripion: data.project_description,
+                link: data.project_link,
+                image_url: data.imageUrl
+            },
+            languages: {
+                name: data.language_name,
+                level: data.language_level
+            },
+            skills: {
+                categoryId: data.skill_name,
+                level: data.skill_level
+            }
+        }
+    }else{
+        return {
+            user_id : data.userId,
+            profile_url : data.profileUrl,
+            cover_url : data.coverUrl,
+            bio : data.bio,
+            languages: {
+                name: data.language_name,
+                level: data.language_level
+            },
+            skills: {
+                categoryId: data.skill_name,
+                level: data.skill_level
+            }
+        }
+    }
+}

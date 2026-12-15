@@ -59,10 +59,10 @@ model refresh{
 
 model profile{
   id String @id @db.Uuid @default(uuid())
-  userId String @db.Uuid @unique
+  user_id String @db.Uuid @unique
   bio String
-  profileUrl String?
-  coverUrl String?
+  profile_url String?
+  cover_url String?
 
   projects projects[]
   languages languages[]
@@ -73,15 +73,15 @@ model profile{
 
 model projects{
   id String @id @default(uuid()) @db.Uuid
-  profileId String @db.Uuid
+  profile_id String @db.Uuid
   title String @db.VarChar(50)
   link String?
-  imageUrl String 
+  image_url String 
   description String?
   created_at DateTime @default(now())
   updated_at DateTime @updatedAt
 
-  profile profile @relation(fields: [profileId], references: [id], onDelete: Cascade)
+  profile profile @relation(fields: [profile_id], references: [id], onDelete: Cascade)
 }
 
 enum proficiencyLevel{
@@ -92,13 +92,13 @@ enum proficiencyLevel{
 
 model languages{
   id String @id @default(uuid()) @db.Uuid
-  profileId String @db.Uuid
+  profile_id String @db.Uuid
   name String @db.VarChar(50)
   level proficiencyLevel
   created_at DateTime @default(now())
   updated_at DateTime @updatedAt
 
-  profile profile @relation(fields: [profileId], references: [id], onDelete: Cascade)
+  profile profile @relation(fields: [profile_id], references: [id], onDelete: Cascade)
 }
 
 model skills{

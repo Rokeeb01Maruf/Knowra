@@ -1,0 +1,55 @@
+import type { Request, Response } from "express"
+import { getUserByIdRepo } from "../repositories/user.repo.js";
+import { uploadImageService } from "../services/user.service.js";
+
+export const createProfileController =async(req :Request, res :Response)=> {
+    const { userId } = (req as any).user.userId
+    const data = req.body
+    try{
+        const is_user_exist = await getUserByIdRepo(userId)
+        if(is_user_exist) throw new Error("found");
+
+        const files = req.files as {[fieldname: string]: Express.Multer.File[]};
+        const toBeUploaded :{key :string, file : Buffer, folder :string}[] = []
+
+        if(files.profile?.[0]){
+            toBeUploaded.push({
+                key : "profileUrl",
+                file : files.profile?.[0].buffer,
+                folder : "knowra/avatars"
+            })
+        }
+        if(files.cover?.[0]){
+            toBeUploaded.push({
+                key : "profileUrl",
+                file : files.cover?.[0].buffer,
+                folder : "knowra/covers"
+            })
+        }
+        if(files.profile?.[0]){
+            toBeUploaded.push({
+                key : "imageUrl",
+                file : files.profile?.[0].buffer,
+                folder : "knowra/projects"
+            })
+        }
+
+        const results = await Promise.allSettled(
+            toBeUploaded.map(image => uploadImageService(image.folder, image.file))
+        )
+
+        results.forEach((result, index)=>{
+            if(result.status === "fulfilled"){
+                const key = toBeUploaded[index] ? toBeUploaded[index].key : undefined
+                if(key){
+                    data[key] = result.value.secure_url
+                }
+            }
+        })
+
+        
+
+    }catch(error :any){
+
+    }
+}
