@@ -10,7 +10,7 @@ export const createProfileMiddleware = async(req :Request, res :Response, next :
         return res.status(400).json({
             success : false,
             message : "bad request",
-            errors : is_valid.error.flatten
+            errors : is_valid.error.issues
         })
     }
 

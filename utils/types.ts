@@ -10,6 +10,8 @@ export interface generateUserTokentype {
     is_active: boolean
 }
 
+type Level = "beginner" | "intermediate" | "advance"
+
 export interface organizeProfileType {
     userId: string,
     bio: string,
@@ -17,28 +19,27 @@ export interface organizeProfileType {
     project_description: string | undefined,
     project_link: string | undefined,
     language_name: string,
-    language_level: string,
+    language_level: Level,
     skill_category: string,
     skill_name: string,
-    skill_level: string,
+    skill_level: Level,
     imageUrl: string,
     coverUrl: string,
     profileUrl: string
 }
 
-type Level = "beginner" | "intermediate" | "advance"
 
 export interface createProfileType {
     user_id: string,
     profile_url: string,
     cover_url: string,
     bio: string,
-    projects: {
+    projects?: {
         title: string,
         description: string,
         link: string,
         image_url: string
-    },
+    } | undefined,
     languages: {
         name: string,
         level: Level

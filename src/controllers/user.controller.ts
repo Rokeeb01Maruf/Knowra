@@ -1,6 +1,6 @@
 import type { Request, Response } from "express"
-import { getAllCategoriesRepo, getUserByIdRepo } from "../repositories/user.repo.js";
-import { uploadImageService } from "../services/user.service.js";
+import { createUserProfile, getAllCategoriesRepo, getUserByIdRepo } from "../repositories/user.repo.js";
+import { arrangeProfileData, uploadImageService } from "../services/user.service.js";
 
 export const createProfileController = async(req :Request, res :Response) => {
     const { userId } = (req as any).user
@@ -48,10 +48,19 @@ export const createProfileController = async(req :Request, res :Response) => {
             }
         })
 
-        
+        const profileData = await createUserProfile(arrangeProfileData(data))
+        return res.status(201).json({
+            success : true,
+            message : "profile created successfully",
+            data : {}
+        })
 
     }catch(error :any){
-
+        return res.status(500).json({
+            success : false,
+            message : "internal server error",
+            errors : "server failed to create user profile"
+        })
     }
 }
 

@@ -15,16 +15,9 @@ export const createUserProfile = async(data :createProfileType) => {
         data : {
             user_id : data.user_id,
             cover_url : data.cover_url,
-            profile_url : data.cover_url,
+            profile_url : data.profile_url,
             bio : data.bio,
-            projects : {
-                create : {
-                    title : data.projects.title,
-                    description : data.projects.description,
-                    link : data.projects.link,
-                    image_url : data.projects.image_url
-                }
-            },
+            ...(data.projects ? { projects :{ create : data.projects }} : {}),
             skills : {
                 create : {
                     name : data.skills.name,
