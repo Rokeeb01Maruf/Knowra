@@ -125,7 +125,7 @@ export const authorizeUserMiddleware = async(req :Request, res :Response, next :
         return res.status(401).json({
             success : false,
             message : "unauthorized",
-            errors : "pls provide a valid token"
+            errors : "invalid or expired token"
         })
     }
 }

@@ -27,7 +27,7 @@ export const arrangeProfileData = (data: organizeProfileType) => {
             bio : data.bio,
             project: {
                 title: data.project_title,
-                descripion: data.project_description,
+                description: data.project_description,
                 link: data.project_link,
                 image_url: data.imageUrl
             },

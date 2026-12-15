@@ -56,6 +56,14 @@ export const createProfileController = async(req :Request, res :Response) => {
         })
 
     }catch(error :any){
+        console.log(error)
+        if(error.message === "found"){
+            return res.status(400).json({
+                success : false,
+                message : "bad request",
+                errors : "a profile for this user already exists"
+            })
+        }
         return res.status(500).json({
             success : false,
             message : "internal server error",

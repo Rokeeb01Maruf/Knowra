@@ -1,5 +1,4 @@
 import prisma from "../../config/prisma.js"
-import { prismaVersion } from "../../generated/prisma/internal/prismaNamespace.js";
 import type { createProfileType } from "../../utils/types.js"
 
 export const getUserByIdRepo = async(userId :string) => {
@@ -17,7 +16,7 @@ export const createUserProfile = async(data :createProfileType) => {
             cover_url : data.cover_url,
             profile_url : data.profile_url,
             bio : data.bio,
-            ...(data.projects ? { projects :{ create : data.projects }} : {}),
+            ...(data.projects ? { projects : { create : data.projects }} : {}),
             skills : {
                 create : {
                     name : data.skills.name,
