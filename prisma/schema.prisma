@@ -110,11 +110,11 @@ model skills{
   created_at DateTime @default(now())
   updated_at DateTime @updatedAt
 
-  category category @relation(fields: [categoryId], references: [id])
+  category categories @relation(fields: [categoryId], references: [id])
   profile profile @relation(fields: [profileId], references: [id], onDelete: Cascade)
 }
 
-model category{
+model categories{
   id String @id @default(uuid()) @db.Uuid
   name String @unique
   created_at DateTime @default(now())
