@@ -1,5 +1,12 @@
 import type { Request, Response } from "express"
-import { createUserProfile, getAllCategoriesRepo, getUserByIdRepo, getUserProfileByIdRepo } from "../repositories/user.repo.js";
+import { Prisma } from "../../generated/prisma/client.js"
+import { 
+    createNewSkills,
+    createUserProfile, 
+    getAllCategoriesRepo, 
+    getUserByIdRepo, 
+    getUserProfileByIdRepo 
+} from "../repositories/user.repo.js";
 import { arrangeProfileData, uploadImageService } from "../services/user.service.js";
 
 export const createProfileController = async(req :Request, res :Response) => {
@@ -146,6 +153,39 @@ export const getUserProfileController = async(req :Request, res :Response) => {
             success : false,
             message : "internal server error",
             errors : "server failed to retrieve user's data"
+        })
+    }
+}
+
+export const createNewSkillController = async(req :Request, res :Response) => {
+    const data = req.body
+    const { userId } = (req as any).user
+    try{
+        const skill = await createNewSkills(data)
+        return res.status(200).json({
+            success : true,
+            message : "skill created successfully",
+            data : {}
+        })
+    }catch(error :any){
+        if(error instanceof Prisma.PrismaClientKnownRequestError && error.code === "P2002"){
+            return res.status(400).json({
+                success : false,
+                message : "bad request",
+                errors : "skill already exists"
+            })
+        }else if(error instanceof Prisma.PrismaClientKnownRequestError && error.code === "P2025"){
+            return res.status(404).json({
+                success : false,
+                message : "not found",
+                errors : "related profile or category not found"
+            })
+        }
+
+        return res.status(500).json({
+            success : false,
+            message : "internal server error",
+            errors : "server failed to create skill"
         })
     }
 }

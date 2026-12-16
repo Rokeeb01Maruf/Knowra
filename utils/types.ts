@@ -16,7 +16,7 @@ export interface organizeProfileType {
     userId: string,
     bio: string,
     project_title: string | undefined,
-    project_description: string ,
+    project_description: string,
     project_link: string,
     language_name: string,
     language_level: Level,
@@ -45,8 +45,15 @@ export interface createProfileType {
         level: Level
     },
     skills: {
-        name : string,
+        name: string,
         categoryId: string,
         level: Level
     }
+}
+
+export interface skillType {
+    name: string,
+    categoryId: string,
+    level: Level,
+    userId : string
 }

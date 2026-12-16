@@ -1,5 +1,5 @@
 import prisma from "../../config/prisma.js"
-import type { createProfileType } from "../../utils/types.js"
+import type { createProfileType, skillType } from "../../utils/types.js"
 
 export const getUserByIdRepo = async(userId :string) => {
     return await prisma.profile.findFirst({
@@ -25,7 +25,11 @@ export const createUserProfile = async(data :createProfileType) => {
             skills : {
                 create : {
                     name : data.skills.name,
-                    categoryId : data.skills.categoryId,
+                    category : {
+                        connect : {
+                            id : data.skills.categoryId
+                        }
+                    },
                     level : data.skills.level
                 }
             },
@@ -53,6 +57,25 @@ export const getUserProfileByIdRepo = async(userId :string)=>{
             projects : true,
             skills : true,
             languages : true
+        }
+    })
+}
+
+export const createNewSkills = async(data :skillType)=> {
+    return await prisma.skills.create({
+        data : {
+            name : data.name,
+            category : {
+                connect : {
+                    id : data.categoryId
+                }
+            },
+            level : data.level,
+            profile : {
+                connect : {
+                    user_id : data.userId
+                }
+            }
         }
     })
 }
