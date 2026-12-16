@@ -160,7 +160,8 @@ export const getUserProfileController = async(req :Request, res :Response) => {
 
 export const createNewSkillController = async(req :Request, res :Response) => {
     const data = req.body
-    data.userId = (req as any).user.userId
+    const { userId } = (req as any).user
+    data.userId = userId
     try{
         const skill = await createNewSkills(data)
         return res.status(200).json({
@@ -169,6 +170,7 @@ export const createNewSkillController = async(req :Request, res :Response) => {
             data : {}
         })
     }catch(error :any){
+        console.log(error)
         if(error instanceof Prisma.PrismaClientKnownRequestError && error.code === "P2002"){
             return res.status(400).json({
                 success : false,
@@ -193,7 +195,8 @@ export const createNewSkillController = async(req :Request, res :Response) => {
 
 export const createNewLanguageController = async(req :Request, res :Response) => {
     const data = req.body
-    data.userId = (req as any).user.userId
+    const { userId } = (req as any).user
+    data.userId = userId
     try{
         const language = await createNewLanguage(data)
         return res.status(200).json({
