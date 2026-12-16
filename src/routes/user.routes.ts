@@ -6,7 +6,8 @@ import {
 import { authorizeUserMiddleware } from "../middlewares/auth.middleware.js"
 import { 
     createProfileController, 
-    getAllSkillsCategoriesController 
+    getAllSkillsCategoriesController, 
+    getMyProfile
 } from "../controllers/user.controller.js";
 
 const router = Router()
@@ -14,5 +15,6 @@ const files = [{name : "profile", maxCount : 1}, {name : "cover", maxCount : 1},
 
 router.post("/profile", createProfileParser.fields(files), createProfileMiddleware, authorizeUserMiddleware, createProfileController)
 router.get("/categories", authorizeUserMiddleware, getAllSkillsCategoriesController)
+router.get("/profiles/me", authorizeUserMiddleware, getMyProfile)
 
 export default router
