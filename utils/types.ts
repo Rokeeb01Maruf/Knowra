@@ -57,3 +57,9 @@ export interface skillType {
     level: Level,
     userId : string
 }
+
+export interface languageType {
+    name: string,
+    level: Level,
+    userId : string
+}

@@ -1,6 +1,7 @@
 import type { Request, Response } from "express"
 import { Prisma } from "../../generated/prisma/client.js"
 import { 
+    createNewLanguage,
     createNewSkills,
     createUserProfile, 
     getAllCategoriesRepo, 
@@ -159,7 +160,7 @@ export const getUserProfileController = async(req :Request, res :Response) => {
 
 export const createNewSkillController = async(req :Request, res :Response) => {
     const data = req.body
-    const { userId } = (req as any).user
+    data.userId = (req as any).user.userId
     try{
         const skill = await createNewSkills(data)
         return res.status(200).json({
@@ -186,6 +187,39 @@ export const createNewSkillController = async(req :Request, res :Response) => {
             success : false,
             message : "internal server error",
             errors : "server failed to create skill"
+        })
+    }
+}
+
+export const createNewLanguageController = async(req :Request, res :Response) => {
+    const data = req.body
+    data.userId = (req as any).user.userId
+    try{
+        const language = await createNewLanguage(data)
+        return res.status(200).json({
+            success : true,
+            message : "language created successfully",
+            data : {}
+        })
+    }catch(error :any){
+        if(error instanceof Prisma.PrismaClientKnownRequestError && error.code === "P2002"){
+            return res.status(400).json({
+                success : false,
+                message : "bad request",
+                errors : "language already exists"
+            })
+        }else if(error instanceof Prisma.PrismaClientKnownRequestError && error.code === "P2025"){
+            return res.status(404).json({
+                success : false,
+                message : "not found",
+                errors : "related profile or category not found"
+            })
+        }
+
+        return res.status(500).json({
+            success : false,
+            message : "internal server error",
+            errors : "server failed to create language"
         })
     }
 }
