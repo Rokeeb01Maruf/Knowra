@@ -1,5 +1,5 @@
 import type { Request, Response } from "express"
-import { createUserProfile, getAllCategoriesRepo, getUserByIdRepo } from "../repositories/user.repo.js";
+import { createUserProfile, getAllCategoriesRepo, getUserByIdRepo, getUserProfileByIdRepo } from "../repositories/user.repo.js";
 import { arrangeProfileData, uploadImageService } from "../services/user.service.js";
 
 export const createProfileController = async(req :Request, res :Response) => {
@@ -88,6 +88,34 @@ export const getAllSkillsCategoriesController = async(req :Request, res :Respons
             success : false,
             message : "internal server error",
             errors : "server failed to fetch categories"
+        })
+    }
+}
+
+export const getMyProfile = async(req :Request, res :Response) => {
+    const { userId } = (req as any).user
+
+    try{
+        const userProfile = await getUserProfileByIdRepo(userId)
+        if(!userProfile) throw new Error("not found");
+        return res.status(200).json({
+            success : true,
+            message : "user's profile retrieved successfully",
+            data : userProfile
+        }) 
+    }catch(error :any){
+        if(error.message === "not found"){
+            return res.status(404).json({
+                success : false,
+                message : error.message,
+                errors : "no users profile was found" 
+            })
+        }
+
+        return res.status(500).json({
+            success : false,
+            message : "internal server error",
+            errors : "server failed to retrieve user's data"
         })
     }
 }

@@ -37,3 +37,16 @@ export const createUserProfile = async(data :createProfileType) => {
 export const getAllCategoriesRepo = async() => {
     return await prisma.categories.findMany()
 }
+
+export const getUserProfileByIdRepo = async(userId :string)=>{
+    return await prisma.profile.findFirst({
+        where : {
+            user_id : userId
+        },
+        include : {
+            projects : true,
+            skills : true,
+            languages : true
+        }
+    })
+}
