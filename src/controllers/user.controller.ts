@@ -11,7 +11,9 @@ import {
 import { 
     arrangeProfileData, 
     uploadImageService,
-    updateProfileData
+    updateProfileData,
+    updateUserSkill,
+    updateUserLanguageService
 } from "../services/user.service.js";
 
 export const createProfileController = async(req :Request, res :Response) => {
@@ -233,6 +235,7 @@ export const createNewLanguageController = async(req :Request, res :Response) =>
 
 export const updateUserProfile = async (req :Request, res :Response) => {
     const data = req.body
+    delete data.id
     const { userId } = (req as any).user
     try{
         const updateProfile = await updateProfileData(userId, data)
@@ -255,6 +258,62 @@ export const updateUserProfile = async (req :Request, res :Response) => {
             success : false,
             message : "internal server error",
             errors : "server failed to update profile"
+        })
+    }
+}
+
+export const updateUserSkills = async(req :Request, res :Response) => {
+    const data = req.body
+    const skillId = String(req.params.skillId)
+    try{
+        const skill = await updateUserSkill(skillId, data)
+        return res.status(200).json({
+            success : true,
+            message : "user skills updated successfully",
+            data : {}
+        })
+    }catch(error :any){
+        console.log(error)
+        if(error instanceof Prisma.PrismaClientKnownRequestError && error.code === "P2025"){
+            return res.status(404).json({
+                success : true,
+                message : "not found",
+                errors : "users skill was not found"
+            })
+        }
+
+        return res.status(500).json({
+            success : false,
+            message : "internal server error",
+            errors : "server failed to update skills"
+        })
+    }
+}
+
+export const updateUserLanguage = async(req :Request, res :Response) => {
+    const data = req.body
+    const languageId = String(req.params.languageId)
+    try{
+        const language = await updateUserLanguageService(languageId, data)
+        return res.status(200).json({
+            success : true,
+            message : "user language updated successfully",
+            data : {}
+        })
+    }catch(error :any){
+        console.log(error)
+        if(error instanceof Prisma.PrismaClientKnownRequestError && error.code === "P2025"){
+            return res.status(404).json({
+                success : true,
+                message : "not found",
+                errors : "users language was not found"
+            })
+        }
+
+        return res.status(500).json({
+            success : false,
+            message : "internal server error",
+            errors : "server failed to update language"
         })
     }
 }

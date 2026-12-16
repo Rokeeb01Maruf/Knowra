@@ -118,3 +118,20 @@ export const updateUserProfileRepo = async(userId :string, data :{}) => {
         data : data
     })
 }
+
+export const updateUserSkillRepo = async(skillId :string, data : {}) => {
+    return await prisma.skills.update({
+        where : {
+            id : skillId
+        },
+        data : data
+    })
+} 
+export const updateUserLanguageRepo = async(languageId :string, data : {}) => {
+    return await prisma.languages.update({
+        where : {
+            id : languageId
+        },
+        data : data
+    })
+} 

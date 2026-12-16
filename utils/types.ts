@@ -30,6 +30,7 @@ export interface organizeProfileType {
 
 
 export interface createProfileType {
+    id? : string,
     user_id: string,
     profile_url: string,
     cover_url: string,
@@ -52,14 +53,25 @@ export interface createProfileType {
 }
 
 export interface skillType {
+    id? : string,
+    profileId : string,
     name: string,
     categoryId: string,
     level: Level,
-    userId : string
+    profile : null,
+    userId : string,
+    category? : string,
+    created_at? : Date,
+    updated_at? : Date
 }
 
 export interface languageType {
+    id? : string,
     name: string,
     level: Level,
-    userId : string
+    userId : string,
+    profile? : null,
+    profileId? : string,
+    created_at? : string,
+    updated_at? : string
 }
