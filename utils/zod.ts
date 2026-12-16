@@ -42,3 +42,14 @@ export const createProfileSchema = z.object({
     skill_name : z.string(),
     skill_level : z.enum(["beginner", "intermediate", "advance"])
 })
+
+export const skillSchema = z.object({
+    name : z.string(),
+    categoryId : z.uuid(),
+    level : z.enum(["beginner", "intermediate", "advance"])
+})
+
+export const languageSchema = z.object({
+    name : z.string(),
+    level : z.enum(["beginner", "intermediate", "advance"])
+})
