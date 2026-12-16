@@ -26,5 +26,7 @@ router.get("/profiles/:profileId", authorizeUserMiddleware, getUserProfileContro
 router.post("/skill", authorizeUserMiddleware, skillMiddleware, createNewSkillController)
 router.post("/language", authorizeUserMiddleware, languageMiddleware, createNewLanguageController)
 router.patch("/profile", authorizeUserMiddleware, updateUserProfile)
+router.patch("/skills/:skillId", authorizeUserMiddleware, updateUserProfile)
+router.patch("/languages/:languageId", authorizeUserMiddleware, updateUserProfile)
 
 export default router
