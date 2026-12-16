@@ -10,7 +10,6 @@ export const getUserByIdRepo = async(userId :string) => {
 }
 
 export const createUserProfile = async(data :createProfileType) => {
-    console.log(data)
     return await prisma.profile.create({
         data : {
             user_id : data.user_id,

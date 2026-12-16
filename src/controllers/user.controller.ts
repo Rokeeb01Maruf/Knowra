@@ -92,12 +92,13 @@ export const getAllSkillsCategoriesController = async(req :Request, res :Respons
     }
 }
 
-export const getMyProfile = async(req :Request, res :Response) => {
+export const getMyProfileController = async(req :Request, res :Response) => {
     const { userId } = (req as any).user
 
     try{
         const userProfile = await getUserProfileByIdRepo(userId)
         if(!userProfile) throw new Error("not found");
+        
         return res.status(200).json({
             success : true,
             message : "user's profile retrieved successfully",
@@ -109,6 +110,35 @@ export const getMyProfile = async(req :Request, res :Response) => {
                 success : false,
                 message : error.message,
                 errors : "no users profile was found" 
+            })
+        }
+
+        return res.status(500).json({
+            success : false,
+            message : "internal server error",
+            errors : "server failed to retrieve user's data"
+        })
+    }
+}
+
+export const getUserProfileController = async(req :Request, res :Response) => {
+    const profileId = String(req.params.profileId)
+
+    try{
+        const userProfile = await getUserProfileByIdRepo(profileId)
+        if(!userProfile) throw new Error("not found");
+
+        return res.status(200).json({
+            success : true,
+            message : "user's profile retrieved successfully",
+            data : userProfile
+        })
+    }catch(error :any){
+        if(error.message === "not found"){
+            return res.status(404).json({
+                success : false,
+                message : error.message,
+                errors : "user's profile was not found" 
             })
         }
 
