@@ -10,13 +10,19 @@ export const getUserByIdRepo = async(userId :string) => {
 }
 
 export const createUserProfile = async(data :createProfileType) => {
+    console.log(data)
     return await prisma.profile.create({
         data : {
             user_id : data.user_id,
             cover_url : data.cover_url,
             profile_url : data.profile_url,
             bio : data.bio,
-            ...(data.projects ? { projects : { create : data.projects }} : {}),
+            ...(data.projects ? { projects : { create : {
+                title : data.projects.title,
+                link : data.projects.link,
+                image_url : data.projects.image_url,
+                description : data.projects.description
+            }}} : {}),
             skills : {
                 create : {
                     name : data.skills.name,

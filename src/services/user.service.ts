@@ -19,13 +19,13 @@ export const uploadImageService = (folder: string, buffer: Buffer): Promise<Uplo
 }
 
 export const arrangeProfileData = (data: organizeProfileType) => {
-    if (data.project_title) {
+    if (data.project_title && data.imageUrl) {
         return {
             user_id : data.userId,
             profile_url : data.profileUrl,
             cover_url : data.coverUrl,
             bio : data.bio,
-            project: {
+            projects: {
                 title: data.project_title,
                 description: data.project_description,
                 link: data.project_link,

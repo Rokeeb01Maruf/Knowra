@@ -16,14 +16,14 @@ export interface organizeProfileType {
     userId: string,
     bio: string,
     project_title: string | undefined,
-    project_description: string | undefined,
-    project_link: string | undefined,
+    project_description: string ,
+    project_link: string,
     language_name: string,
     language_level: Level,
     skill_category: string,
     skill_name: string,
     skill_level: Level,
-    imageUrl: string,
+    imageUrl: string | undefined,
     coverUrl: string,
     profileUrl: string
 }
