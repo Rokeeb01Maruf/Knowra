@@ -53,10 +53,26 @@ export const getUserProfileByIdRepo = async(userId :string)=>{
             user_id : userId
         },
         include : {
-            user : true,
+            user : {
+                omit : {
+                    password : true,
+                    is_active : true,
+                    is_email_verified : true
+                }
+            },
             projects : true,
-            skills : true,
+            skills : {
+                include : {
+                    category : true
+                },
+                omit : {
+                    categoryId : false,
+                }
+            },
             languages : true
+        },
+        omit : {
+            user_id : true
         }
     })
 }

@@ -232,13 +232,14 @@ export const createNewLanguageController = async(req :Request, res :Response) =>
 }
 
 export const updateUserProfile = async (req :Request, res :Response) => {
-    const { userId } = (req as any).userId
     const data = req.body
+    const { userId } = (req as any).user
     try{
         const updateProfile = await updateProfileData(userId, data)
         return res.status(200).json({
             success : true,
-            message : "profile updated successfully"
+            message : "profile updated successfully",
+            data : {}
         })
     }catch(error :any){
         console.log(error)
