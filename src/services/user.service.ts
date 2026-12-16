@@ -1,6 +1,7 @@
 import cloudinary from "../../config/cloudinary.js"
 import type { UploadApiResponse } from "cloudinary";
-import type { organizeProfileType } from "../../utils/types.js"
+import type { createProfileType, organizeProfileType } from "../../utils/types.js"
+import { updateUserProfileRepo } from "../repositories/user.repo.js";
 
 export const uploadImageService = (folder: string, buffer: Buffer): Promise<UploadApiResponse> => {
     return new Promise((resolve, reject) => {
@@ -59,4 +60,9 @@ export const arrangeProfileData = (data: organizeProfileType) => {
             }
         }
     }
+}
+
+export const updateProfileData = async(userId :string, data : createProfileType)=>{
+    const { user_id, projects, skills, languages, ...updateData } = data
+    return await updateUserProfileRepo(userId, updateData)
 }

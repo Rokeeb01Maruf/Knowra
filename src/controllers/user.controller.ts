@@ -6,9 +6,13 @@ import {
     createUserProfile, 
     getAllCategoriesRepo, 
     getUserByIdRepo, 
-    getUserProfileByIdRepo 
+    getUserProfileByIdRepo,
 } from "../repositories/user.repo.js";
-import { arrangeProfileData, uploadImageService } from "../services/user.service.js";
+import { 
+    arrangeProfileData, 
+    uploadImageService,
+    updateProfileData
+} from "../services/user.service.js";
 
 export const createProfileController = async(req :Request, res :Response) => {
     const { userId } = (req as any).user
@@ -223,6 +227,33 @@ export const createNewLanguageController = async(req :Request, res :Response) =>
             success : false,
             message : "internal server error",
             errors : "server failed to create language"
+        })
+    }
+}
+
+export const updateUserProfile = async (req :Request, res :Response) => {
+    const { userId } = (req as any).userId
+    const data = req.body
+    try{
+        const updateProfile = await updateProfileData(userId, data)
+        return res.status(200).json({
+            success : true,
+            message : "profile updated successfully"
+        })
+    }catch(error :any){
+        console.log(error)
+        if(error instanceof Prisma.PrismaClientKnownRequestError && error.code === "P2025"){
+            return res.status(404).json({
+                success : true,
+                message : "not found",
+                errors : "users profile was not found"
+            })
+        }
+
+        return res.status(500).json({
+            success : false,
+            message : "internal server error",
+            errors : "server failed to update profile"
         })
     }
 }

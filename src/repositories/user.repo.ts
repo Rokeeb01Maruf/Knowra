@@ -93,3 +93,12 @@ export const createNewLanguage = async(data :languageType)=> {
         }
     })
 }
+
+export const updateUserProfileRepo = async(userId :string, data :{}) => {
+    return await prisma.profile.update({
+        where : {
+            user_id : userId
+        },
+        data : data
+    })
+}
