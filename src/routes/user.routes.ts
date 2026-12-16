@@ -4,7 +4,9 @@ import {
     createProfileParser
 } from "../middlewares/user.middleware.js"
 import { authorizeUserMiddleware } from "../middlewares/auth.middleware.js"
-import { 
+import {
+    createNewSkillController, 
+    createNewLanguageController,
     createProfileController, 
     getAllSkillsCategoriesController, 
     getMyProfileController,
@@ -18,5 +20,7 @@ router.post("/profile", createProfileParser.fields(files), createProfileMiddlewa
 router.get("/categories", authorizeUserMiddleware, getAllSkillsCategoriesController)
 router.get("/profiles/me", authorizeUserMiddleware, getMyProfileController)
 router.get("/profiles/:profileId", authorizeUserMiddleware, getUserProfileController)
+router.post("/skill", authorizeUserMiddleware, createNewSkillController)
+router.post("/language", authorizeUserMiddleware, createNewLanguageController)
 
 export default router
