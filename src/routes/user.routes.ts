@@ -3,6 +3,7 @@ import {
     createProfileMiddleware,
     createProfileParser,
     languageMiddleware,
+    projectMiddleware,
     skillMiddleware
 } from "../middlewares/user.middleware.js"
 import { authorizeUserMiddleware } from "../middlewares/auth.middleware.js"
@@ -15,7 +16,9 @@ import {
     getUserProfileController,
     updateUserProfile,
     updateUserSkills,
-    updateUserLanguage
+    updateUserLanguage,
+    createNewProject,
+    updateUserProject
 } from "../controllers/user.controller.js";
 
 const router = Router()
@@ -31,5 +34,7 @@ router.post("/language", authorizeUserMiddleware, languageMiddleware, createNewL
 router.patch("/profile", authorizeUserMiddleware, createProfileParser.fields(updateFiles), updateUserProfile)
 router.patch("/skills/:skillId", authorizeUserMiddleware, updateUserSkills)
 router.patch("/languages/:languageId", authorizeUserMiddleware, updateUserLanguage)
+router.post("/project", authorizeUserMiddleware, createProfileParser.single("project"), projectMiddleware, createNewProject)
+router.patch("/project/:projectId", authorizeUserMiddleware, createProfileParser.single("project"), projectMiddleware, updateUserProject)
 
 export default router
