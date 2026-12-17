@@ -20,6 +20,7 @@ import {
 
 const router = Router()
 const files = [{name : "profile", maxCount : 1}, {name : "cover", maxCount : 1}, {name : "project", maxCount : 1}]
+const updateFiles = [{name : "profile", maxCount : 1}, {name : "cover", maxCount : 1}]
 
 router.post("/profile", createProfileParser.fields(files), createProfileMiddleware, authorizeUserMiddleware, createProfileController)
 router.get("/categories", authorizeUserMiddleware, getAllSkillsCategoriesController)

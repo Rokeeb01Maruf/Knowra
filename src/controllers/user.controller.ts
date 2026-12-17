@@ -238,6 +238,37 @@ export const updateUserProfile = async (req :Request, res :Response) => {
     delete data.id
     const { userId } = (req as any).user
     try{
+        const files = req.files as {[fieldname: string]: Express.Multer.File[]};
+        const toBeUploaded :{key :string, file : Buffer, folder :string}[] = []
+
+        if(files.profile?.[0]){
+            toBeUploaded.push({
+                key : "profileUrl",
+                file : files.profile?.[0].buffer,
+                folder : "knowra/avatars"
+            })
+        }
+        if(files.cover?.[0]){
+            toBeUploaded.push({
+                key : "coverUrl",
+                file : files.cover?.[0].buffer,
+                folder : "knowra/covers"
+            })
+        }
+
+        const results = await Promise.allSettled(
+            toBeUploaded.map(image => uploadImageService(image.folder, image.file))
+        )
+
+        results.forEach((result, index)=>{
+            if(result.status === "fulfilled"){
+                const key = toBeUploaded[index] ? toBeUploaded[index].key : undefined
+                if(key){
+                    data[key] = result.value.secure_url
+                }
+            }
+        })
+
         const updateProfile = await updateProfileData(userId, data)
         return res.status(200).json({
             success : true,
