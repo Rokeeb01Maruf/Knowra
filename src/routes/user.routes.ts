@@ -28,7 +28,7 @@ router.get("/profiles/me", authorizeUserMiddleware, getMyProfileController)
 router.get("/profiles/:profileId", authorizeUserMiddleware, getUserProfileController)
 router.post("/skill", authorizeUserMiddleware, skillMiddleware, createNewSkillController)
 router.post("/language", authorizeUserMiddleware, languageMiddleware, createNewLanguageController)
-router.patch("/profile", authorizeUserMiddleware, updateUserProfile)
+router.patch("/profile", authorizeUserMiddleware, createProfileParser.fields(updateFiles), updateUserProfile)
 router.patch("/skills/:skillId", authorizeUserMiddleware, updateUserSkills)
 router.patch("/languages/:languageId", authorizeUserMiddleware, updateUserLanguage)
 

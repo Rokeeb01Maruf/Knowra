@@ -243,14 +243,14 @@ export const updateUserProfile = async (req :Request, res :Response) => {
 
         if(files.profile?.[0]){
             toBeUploaded.push({
-                key : "profileUrl",
+                key : "profile_url",
                 file : files.profile?.[0].buffer,
                 folder : "knowra/avatars"
             })
         }
         if(files.cover?.[0]){
             toBeUploaded.push({
-                key : "coverUrl",
+                key : "cover_url",
                 file : files.cover?.[0].buffer,
                 folder : "knowra/covers"
             })
