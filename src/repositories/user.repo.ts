@@ -60,13 +60,21 @@ export const getUserProfileByIdRepo = async(userId :string)=>{
                     is_email_verified : true
                 }
             },
-            projects : true,
+            projects : {
+                omit : {
+                    profile_id : true
+                },
+                take : 3,
+                orderBy : {
+                    created_at : "desc"
+                }
+            },
             skills : {
                 include : {
                     category : true
                 },
                 omit : {
-                    categoryId : false,
+                    profileId : true,
                 }
             },
             languages : true
