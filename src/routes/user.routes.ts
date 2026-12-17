@@ -13,7 +13,9 @@ import {
     getAllSkillsCategoriesController, 
     getMyProfileController,
     getUserProfileController,
-    updateUserProfile
+    updateUserProfile,
+    updateUserSkills,
+    updateUserLanguage
 } from "../controllers/user.controller.js";
 
 const router = Router()
@@ -26,7 +28,7 @@ router.get("/profiles/:profileId", authorizeUserMiddleware, getUserProfileContro
 router.post("/skill", authorizeUserMiddleware, skillMiddleware, createNewSkillController)
 router.post("/language", authorizeUserMiddleware, languageMiddleware, createNewLanguageController)
 router.patch("/profile", authorizeUserMiddleware, updateUserProfile)
-router.patch("/skills/:skillId", authorizeUserMiddleware, updateUserProfile)
-router.patch("/languages/:languageId", authorizeUserMiddleware, updateUserProfile)
+router.patch("/skills/:skillId", authorizeUserMiddleware, updateUserSkills)
+router.patch("/languages/:languageId", authorizeUserMiddleware, updateUserLanguage)
 
 export default router
