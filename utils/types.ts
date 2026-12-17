@@ -1,3 +1,5 @@
+import { string } from "zod";
+
 export interface userType {
     first_name: string,
     last_name: string,
@@ -74,4 +76,16 @@ export interface languageType {
     profileId? : string,
     created_at? : string,
     updated_at? : string
+}
+
+export interface projectType {
+    id? : string,
+    title : string,
+    link : string | null,
+    image_url : string,
+    profile_id? : string,
+    description : string | null,
+    created_at? : Date,
+    updated_at? : Date,
+    profile? : undefined
 }

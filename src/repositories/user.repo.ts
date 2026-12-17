@@ -1,5 +1,5 @@
 import prisma from "../../config/prisma.js"
-import type { createProfileType, languageType, skillType } from "../../utils/types.js"
+import type { createProfileType, languageType, projectType, skillType } from "../../utils/types.js"
 
 export const getUserByIdRepo = async(userId :string) => {
     return await prisma.profile.findFirst({
@@ -135,3 +135,31 @@ export const updateUserLanguageRepo = async(languageId :string, data : {}) => {
         data : data
     })
 } 
+
+export const createNewProjectRepo = async(userId : string, data : projectType) => {
+    return await prisma.projects.create({
+        data : {
+            profile : {
+                connect : {
+                    user_id : userId
+                }
+            },
+            title : data.title,
+            description : data.description,
+            link : data.link,
+            image_url : data.image_url
+        }
+    })
+}
+
+export const updateUserProjectRepo = async(projectId :string, userId : string, data : {}) => {
+    return await prisma.projects.update({
+        where : {
+            id : projectId,
+            profile : {
+                user_id : userId
+            }
+        },
+        data : data
+    })
+}
