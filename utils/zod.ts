@@ -53,3 +53,9 @@ export const languageSchema = z.object({
     name : z.string(),
     level : z.enum(["beginner", "intermediate", "advance"])
 })
+
+export const projectSchema = z.object({
+    title : z.string(),
+    description : z.string().optional(),
+    link : z.string().optional()
+}).strict()

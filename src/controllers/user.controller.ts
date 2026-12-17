@@ -5,10 +5,9 @@ import {
     createNewProjectRepo,
     createNewSkills,
     createUserProfile, 
-    getAllCategoriesRepo, 
+    getAllCategoriesRepo,
     getUserByIdRepo, 
-    getUserProfileByIdRepo,
-    updateUserProjectRepo,
+    getUserProfileByIdRepo
 } from "../repositories/user.repo.js";
 import { 
     arrangeProfileData, 
