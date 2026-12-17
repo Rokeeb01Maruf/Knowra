@@ -355,9 +355,8 @@ export const createNewProject = async(req :Request, res :Response) => {
     const { userId } = (req as any).user
     const data = req.body
     try{
-        const files = req.files as {[fieldname: string]: Express.Multer.File[]};
-        if(files.project?.[0]){
-            const result = await uploadImageService("/project", files.project?.[0].buffer)
+        if(req.file){
+            const result = await uploadImageService("/project", req.file.buffer)
             data.image_url = result.secure_url
         }else{
             throw new Error("no image")
@@ -370,6 +369,7 @@ export const createNewProject = async(req :Request, res :Response) => {
             data : {}
         })
     }catch(error :any){
+        console.log(error)
         if(error.message === "no image"){
             return res.status(400).json({
                 success : false,
@@ -391,33 +391,23 @@ export const updateUserProject = async(req :Request, res :Response) => {
     const data = req.body
     const projectId = String(req.params.projectId)
     try{
-        const files = req.files as {[fieldname: string]: Express.Multer.File[]};
-        if(files.project?.[0]){
-            const result = await uploadImageService("/project", files.project?.[0].buffer)
+        if(req.file){
+            const result = await uploadImageService("/project", req.file.buffer)
             data.image_url = result.secure_url
-        }else{
-            throw new Error("no image")
         }
 
         const project = await updateProjectService(projectId, userId, data)
         return res.status(201).json({
             success : true,
-            message : "project created successfully",
+            message : "project updated successfully",
             data : {}
         })
     }catch(error :any){
-        if(error.message === "no image"){
-            return res.status(400).json({
-                success : false,
-                message : "bad request",
-                errors : "please provide a valid image"
-            })
-        }
 
         return res.status(500).json({
             success : false,
             message : "internal server error",
-            errors : "server failed to create new project"
+            errors : "server failed to update project"
         })
     }
 }

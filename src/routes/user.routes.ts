@@ -35,6 +35,6 @@ router.patch("/profile", authorizeUserMiddleware, createProfileParser.fields(upd
 router.patch("/skills/:skillId", authorizeUserMiddleware, updateUserSkills)
 router.patch("/languages/:languageId", authorizeUserMiddleware, updateUserLanguage)
 router.post("/project", authorizeUserMiddleware, createProfileParser.single("project"), projectMiddleware, createNewProject)
-router.patch("/project/:projectId", authorizeUserMiddleware, createProfileParser.single("project"), projectMiddleware, updateUserProject)
+router.patch("/projects/:projectId", authorizeUserMiddleware, createProfileParser.single("project"), updateUserProject)
 
 export default router
