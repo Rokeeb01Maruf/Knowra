@@ -1,6 +1,6 @@
 import type { Request, Response, NextFunction } from "express"
 import { parser } from "../../config/multer.js"
-import { createProfileSchema, languageSchema, projectSchema, skillSchema } from "../../utils/zod.js"
+import { createProfileSchema, languageSchema, projectSchema, skillSchema, userInfoSchema } from "../../utils/zod.js"
 
 export const createProfileMiddleware = async(req :Request, res :Response, next :NextFunction) => {
     const data = req.body
@@ -49,6 +49,21 @@ export const projectMiddleware = async(req :Request, res :Response, next :NextFu
     const data = req.body
 
     const is_valid = projectSchema.safeParse(data)
+    if(!is_valid.success){
+        return res.status(400).json({
+            success : false,
+            message : "bad request",
+            errors : is_valid.error.issues
+        })
+    }
+
+    next()
+}
+
+export const updateUserInfoMiddleware = async(req :Request, res :Response, next :NextFunction) => {
+    const data = req.body
+
+    const is_valid = userInfoSchema.safeParse(data)
     if(!is_valid.success){
         return res.status(400).json({
             success : false,
