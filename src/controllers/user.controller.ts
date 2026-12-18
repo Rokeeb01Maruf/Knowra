@@ -7,7 +7,8 @@ import {
     createUserProfile, 
     getAllCategoriesRepo,
     getUserByIdRepo, 
-    getUserProfileByIdRepo
+    getUserProfileByIdRepo,
+    updateUserInfoRepo
 } from "../repositories/user.repo.js";
 import { 
     arrangeProfileData, 
@@ -405,6 +406,14 @@ export const updateUserProject = async(req :Request, res :Response) => {
             data : {}
         })
     }catch(error :any){
+        console.log(error)
+        if(error instanceof Prisma.PrismaClientKnownRequestError && error.code === "P2025"){
+            return res.status(404).json({
+                success : true,
+                message : "not found",
+                errors : "users project was not found"
+            })
+        }
 
         return res.status(500).json({
             success : false,
@@ -456,6 +465,35 @@ export const getMyProjects = async(req :Request, res :Response) => {
             success : false,
             message : "internal server error",
             errors : "server failed to fetch users projects"
+        })
+    }
+}
+
+export const updateUserInfo = async (req :Request, res :Response) => {
+    const { userId } = (req as any).user
+    const data = req.body
+
+    try{
+        const userInfo = await updateUserInfoRepo(userId, data)
+        return res.status(200).json({
+            success : true,
+            message : "users info updated successfully",
+            data : {}
+        })
+    }catch(error :any){
+        console.log(error)
+        if(error instanceof Prisma.PrismaClientKnownRequestError && error.code === "P2025"){
+            return res.status(404).json({
+                success : true,
+                message : "not found",
+                errors : "users language was not found"
+            })
+        }
+
+        return res.status(500).json({
+            success : false,
+            message : "internal server error",
+            errors : "server failed to update user info"
         })
     }
 }

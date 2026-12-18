@@ -199,3 +199,12 @@ export const getMyProjectsRepo = async(userId :string,  data:{offset :number, li
         }
     })
 }
+
+export const updateUserInfoRepo = async(userId :string, data :{}) => {
+    return await prisma.users.update({
+        where : {
+            id : userId
+        },
+        data : {}
+    })
+}
