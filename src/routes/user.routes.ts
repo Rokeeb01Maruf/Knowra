@@ -4,7 +4,8 @@ import {
     createProfileParser,
     languageMiddleware,
     projectMiddleware,
-    skillMiddleware
+    skillMiddleware,
+    updateUserInfoMiddleware
 } from "../middlewares/user.middleware.js"
 import { authorizeUserMiddleware } from "../middlewares/auth.middleware.js"
 import {
@@ -42,6 +43,6 @@ router.post("/project", authorizeUserMiddleware, createProfileParser.single("pro
 router.get("/projects", authorizeUserMiddleware, paginationMiddleware, getMyProjects)
 router.get("/projects/:profileId", authorizeUserMiddleware, paginationMiddleware, getProjects)
 router.patch("/projects/:projectId", authorizeUserMiddleware, createProfileParser.single("project"), updateUserProject)
-router.patch("/info", authorizeUserMiddleware, updateUserInfo)
+router.patch("/info", authorizeUserMiddleware, updateUserInfoMiddleware, updateUserInfo)
 
 export default router

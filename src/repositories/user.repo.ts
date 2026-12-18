@@ -205,6 +205,6 @@ export const updateUserInfoRepo = async(userId :string, data :{}) => {
         where : {
             id : userId
         },
-        data : {}
+        data : data
     })
 }
