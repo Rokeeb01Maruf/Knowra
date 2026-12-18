@@ -20,7 +20,8 @@ import {
     createNewProject,
     updateUserProject,
     getMyProjects,
-    getProjects
+    getProjects,
+    updateUserInfo
 } from "../controllers/user.controller.js";
 import { paginationMiddleware } from "../middlewares/pagination.middleware.js";
 
@@ -41,5 +42,6 @@ router.post("/project", authorizeUserMiddleware, createProfileParser.single("pro
 router.get("/projects", authorizeUserMiddleware, paginationMiddleware, getMyProjects)
 router.get("/projects/:profileId", authorizeUserMiddleware, paginationMiddleware, getProjects)
 router.patch("/projects/:projectId", authorizeUserMiddleware, createProfileParser.single("project"), updateUserProject)
+router.patch("/info", authorizeUserMiddleware, updateUserInfo)
 
 export default router
