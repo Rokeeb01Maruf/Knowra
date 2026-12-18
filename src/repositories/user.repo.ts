@@ -181,9 +181,6 @@ export const getProjectsRepo = async(profileId :string,  data:{offset :number, l
         take : data.limit,
         orderBy : {
             "created_at" : "desc"
-        },
-        omit : {
-            profile_id : true
         }
     })
 }
@@ -199,9 +196,6 @@ export const getMyProjectsRepo = async(userId :string,  data:{offset :number, li
         take : data.limit,
         orderBy : {
             "created_at" : "desc"
-        },
-        omit : {
-            profile_id : true
         }
     })
 }

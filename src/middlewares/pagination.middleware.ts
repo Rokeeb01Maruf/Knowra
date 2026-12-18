@@ -12,6 +12,6 @@ export const paginationMiddleware = async (req :Request, res :Response, next :Ne
         })
     }
 
-    res.locals.paginations = paginations
+    res.locals.paginations = is_valid.data
     next()
 }
