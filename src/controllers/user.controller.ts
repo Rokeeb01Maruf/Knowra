@@ -422,7 +422,10 @@ export const getProjects = async(req :Request, res :Response) => {
         return res.status(200).json({
             success : true,
             message : "users projects retrieved successfully",
-            data : projects
+            data : {
+                projects : projects,
+                paginations_data : paginations
+            }
         })
     }catch(error :any){
         console.log(error)
@@ -442,7 +445,10 @@ export const getMyProjects = async(req :Request, res :Response) => {
         return res.status(200).json({
             success : true,
             message : "users projects retrieved successfully",
-            data : projects
+            data : {
+                projects : projects,
+                paginations_data : paginations
+            }
         })
     }catch(error :any){
         console.log(error)
