@@ -5,7 +5,9 @@ import {
     updateUserProfileRepo, 
     updateUserSkillRepo,
     updateUserLanguageRepo, 
-    updateUserProjectRepo
+    updateUserProjectRepo,
+    getProjectsRepo,
+    getMyProjectsRepo
 } from "../repositories/user.repo.js";
 
 export const uploadImageService = (folder: string, buffer: Buffer): Promise<UploadApiResponse> => {
@@ -86,4 +88,16 @@ export const updateProjectService = async(projectId :string, userId :string, dat
     const { id, created_at, updated_at, profile, profile_id, ...updateData } = data
 
     return await updateUserProjectRepo(projectId, userId, updateData)
+}
+
+export const getProjectService = async(profileId :string, paginations :{page :number, limit :number})=>{
+    const offset = (paginations.page - 1) * paginations.limit
+
+    return await getProjectsRepo(profileId, {limit : paginations.limit, offset : offset})
+}
+
+export const getMyProjectService = async(userId :string, paginations :{page :number, limit :number})=>{
+    const offset = (paginations.page - 1) * paginations.limit
+
+    return await getMyProjectsRepo(userId, {limit : paginations.limit, offset : offset})
 }

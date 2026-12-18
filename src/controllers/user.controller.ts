@@ -15,7 +15,9 @@ import {
     updateProfileData,
     updateUserSkill,
     updateUserLanguageService,
-    updateProjectService
+    updateProjectService,
+    getProjectService,
+    getMyProjectService
 } from "../services/user.service.js";
 
 export const createProfileController = async(req :Request, res :Response) => {
@@ -408,6 +410,46 @@ export const updateUserProject = async(req :Request, res :Response) => {
             success : false,
             message : "internal server error",
             errors : "server failed to update project"
+        })
+    }
+}
+
+export const getProjects = async(req :Request, res :Response) => {
+    const paginations = res.locals.paginations
+    const profileId = String(req.params.profileId)
+    try{
+        const projects = await getProjectService(profileId, paginations)
+        return res.status(200).json({
+            success : true,
+            message : "users projects retrieved successfully",
+            data : projects
+        })
+    }catch(error :any){
+        console.log(error)
+        return res.status(500).json({
+            success : false,
+            message : "internal server error",
+            errors : "server failed to fetch profile projects"
+        })
+    }
+}
+
+export const getMyProjects = async(req :Request, res :Response) => {
+    const paginations = res.locals.paginations
+    const { userId } = (req as any).user
+    try{
+        const projects = await getMyProjectService(userId, paginations)
+        return res.status(200).json({
+            success : true,
+            message : "users projects retrieved successfully",
+            data : projects
+        })
+    }catch(error :any){
+        console.log(error)
+        return res.status(500).json({
+            success : false,
+            message : "internal server error",
+            errors : "server failed to fetch users projects"
         })
     }
 }

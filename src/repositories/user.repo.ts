@@ -171,3 +171,37 @@ export const updateUserProjectRepo = async(projectId :string, userId : string, d
         data : data
     })
 }
+
+export const getProjectsRepo = async(profileId :string,  data:{offset :number, limit :number})=>{
+    return await prisma.projects.findMany({
+        where : {
+            profile_id : profileId
+        },
+        skip : data.offset,
+        take : data.limit,
+        orderBy : {
+            "created_at" : "desc"
+        },
+        omit : {
+            profile_id : true
+        }
+    })
+}
+
+export const getMyProjectsRepo = async(userId :string,  data:{offset :number, limit :number})=>{
+    return await prisma.projects.findMany({
+        where : {
+            profile : {
+                user_id : userId
+            }
+        },
+        skip : data.offset,
+        take : data.limit,
+        orderBy : {
+            "created_at" : "desc"
+        },
+        omit : {
+            profile_id : true
+        }
+    })
+}
