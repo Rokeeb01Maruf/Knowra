@@ -18,8 +18,11 @@ import {
     updateUserSkills,
     updateUserLanguage,
     createNewProject,
-    updateUserProject
+    updateUserProject,
+    getMyProjects,
+    getProjects
 } from "../controllers/user.controller.js";
+import { paginationMiddleware } from "../middlewares/pagination.middleware.js";
 
 const router = Router()
 const files = [{name : "profile", maxCount : 1}, {name : "cover", maxCount : 1}, {name : "project", maxCount : 1}]
@@ -35,6 +38,8 @@ router.patch("/profile", authorizeUserMiddleware, createProfileParser.fields(upd
 router.patch("/skills/:skillId", authorizeUserMiddleware, updateUserSkills)
 router.patch("/languages/:languageId", authorizeUserMiddleware, updateUserLanguage)
 router.post("/project", authorizeUserMiddleware, createProfileParser.single("project"), projectMiddleware, createNewProject)
+router.get("/projects", authorizeUserMiddleware, paginationMiddleware, getMyProjects)
+router.get("/projects/:profileId", authorizeUserMiddleware, paginationMiddleware, getProjects)
 router.patch("/projects/:projectId", authorizeUserMiddleware, createProfileParser.single("project"), updateUserProject)
 
 export default router
