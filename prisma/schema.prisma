@@ -26,6 +26,7 @@ model users{
 
   refresh_token refresh?
   token token?
+  profile profile?
 }
 
 enum tokenType{
@@ -55,4 +56,71 @@ model refresh{
   updated_at DateTime @updatedAt
 
   user users @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model profile{
+  id String @id @db.Uuid @default(uuid())
+  user_id String @db.Uuid @unique
+  bio String
+  profile_url String?
+  cover_url String?
+
+  projects projects[]
+  languages languages[]
+  skills skills[]
+  user users @relation(fields: [user_id], references: [id], onDelete: Cascade)
+  created_at DateTime @default(now())
+  updated_at DateTime @updatedAt
+}
+
+model projects{
+  id String @id @default(uuid()) @db.Uuid
+  profile_id String @db.Uuid
+  title String @db.VarChar(50)
+  link String?
+  image_url String 
+  description String?
+  created_at DateTime @default(now())
+  updated_at DateTime @updatedAt
+
+  profile profile @relation(fields: [profile_id], references: [id], onDelete: Cascade)
+}
+
+enum proficiencyLevel{
+  beginner
+  intermediate
+  advance
+}
+
+model languages{
+  id String @id @default(uuid()) @db.Uuid
+  profile_id String @db.Uuid
+  name String @db.VarChar(50)
+  level proficiencyLevel @default(intermediate)
+  created_at DateTime @default(now())
+  updated_at DateTime @updatedAt
+
+  profile profile @relation(fields: [profile_id], references: [id], onDelete: Cascade)
+}
+
+model skills{
+  id String @id @db.Uuid @default(uuid())
+  profileId String @db.Uuid
+  categoryId String @db.Uuid
+  name String @db.VarChar(50)
+  level proficiencyLevel @default(intermediate)
+  created_at DateTime @default(now())
+  updated_at DateTime @updatedAt
+
+  category categories @relation(fields: [categoryId], references: [id])
+  profile profile @relation(fields: [profileId], references: [id], onDelete: Cascade)
+}
+
+model categories{
+  id String @id @default(uuid()) @db.Uuid
+  name String @unique
+  created_at DateTime @default(now())
+  updated_at DateTime @updatedAt
+
+  skills skills[]
 }
