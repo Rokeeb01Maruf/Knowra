@@ -550,3 +550,678 @@ authorization : Bearer <token>
     errors: "server failed to sign out user"
 }
 ```
+----
+----
+## Profiles
+
+> endpoint prefix : `/users` 
+
+### Enpoints :
+**Create profile**
+``` http
+POST /profile
+```
+##### Headers
+```json
+authorization : Bearer <token>
+```
+##### Body
+```json
+formdata
+{
+    bio: "string",
+    project_title: string | undefined,
+    project_description: string | undefined,
+    project_link: string,
+    language_name: string,
+    language_level: ["beginner", "intermediate", "advance"],
+    skill_category: string,
+    skill_name: string,
+    skill_level: ["beginner", "intermediate", "advance"],
+    image: "project image",
+    cover: "image",
+    profile: "image"
+}
+```
+
+##### Success
+**201 created**
+
+```json
+{
+    success : true,
+    message : "profile created successfully",
+    data : {}
+}
+```
+
+##### Errors
+
+**409 conflict**
+```json
+{
+    success : false,
+    message : "conflict",
+    errors : "a profile for this user already exists"
+}
+```
+**500 Internal server error**
+```json
+{
+    success : false,
+    message : "internal server error",
+    errors : "server failed to create user profile"
+}
+```
+----
+**Get skill categories**
+``` http
+GET /categories
+```
+##### Headers
+```json
+authorization : Bearer <token>
+```
+##### Success
+**200 successful**
+
+```json
+{
+    success : true,
+    message : "profile created successfully",
+    data : {
+        categories : [{list of categories}]
+    }
+}
+```
+
+##### Errors
+
+**500 Internal server error**
+```json
+{
+    success : false,
+    message : "internal server error",
+    errors : "server failed to fetch categories"
+}
+```
+----
+**Get my profile data**
+``` http
+GET /profiles/me
+```
+##### Headers
+```json
+authorization : Bearer <token>
+```
+##### Success
+**200 successful**
+
+```json
+{
+    success : true,
+    message : "user's profile retrieved successfully",
+    data : {
+        id : ProfileId,
+        bio : "string",
+        profile_url : "string",
+        cover_url : "string,
+        skills : [
+            list of skills
+        ],
+        projects : [
+            list of projects
+        ],
+        languages : [
+            list of languages
+        ]
+        user : {
+            id : "user_id"
+            first_name : "string",
+            last_name : "string"
+        }
+    }
+}
+```
+
+##### Errors
+
+**404 profile not found**
+```json
+{
+    success : false,
+    message : error.message,
+    errors : "no users profile was found" 
+}
+```
+**500 Internal server error**
+```json
+{
+    success : false,
+    message : "internal server error",
+    errors : "server failed to retrieve user's data"
+}
+```
+----
+**Get user's profile data**
+``` http
+GET /profiles/:profileId
+```
+##### Headers
+```json
+authorization : Bearer <token>
+```
+##### Success
+**200 successful**
+
+```json
+{
+    success : true,
+    message : "user's profile retrieved successfully",
+    data : {
+        id : ProfileId,
+        bio : "string",
+        profile_url : "string",
+        cover_url : "string,
+        skills : [
+            list of skills
+        ],
+        projects : [
+            list of projects
+        ],
+        languages : [
+            list of languages
+        ]
+        user : {
+            id : "user_id"
+            first_name : "string",
+            last_name : "string"
+        }
+    }
+}
+```
+
+##### Errors
+
+**404 profile not found**
+```json
+{
+    success : false,
+    message : error.message,
+    errors : "no users profile was found" 
+}
+```
+**500 Internal server error**
+```json
+{
+    success : false,
+    message : "internal server error",
+    errors : "server failed to retrieve user's data"
+}
+```
+
+**Create new skill**
+``` http
+POST /skill
+```
+##### Headers
+```json
+authorization : Bearer <token>
+```
+##### Body
+```json
+
+{
+    categoryId: "skill category Id",
+    name: string,
+    level: ["beginner", "intermediate", "advance"]
+}
+```
+
+##### Success
+**201 created**
+
+```json
+{
+    success : true,
+    message : "skill created successfully",
+    data : {}
+}
+```
+
+##### Errors
+
+**404 not found**
+```json
+{
+    success : false,
+    message : "not found",
+    errors : "related profile or category not found"
+}
+```
+**409 conflict**
+```json
+{
+    success : false,
+    message : "bad request",
+    errors : "skill already exists"
+}
+```
+**500 Internal server error**
+```json
+{
+    success : false,
+    message : "internal server error",
+    errors : "server failed to create skill"
+}
+```
+---
+**Create new language**
+``` http
+POST /language
+```
+##### Headers
+```json
+authorization : Bearer <token>
+```
+##### Body
+```json
+
+{
+    name: string,
+    level: ["beginner", "intermediate", "advance"]
+}
+```
+
+##### Success
+**201 created**
+
+```json
+{
+    success : true,
+    message : "language created successfully",
+    data : {}
+}
+```
+
+##### Errors
+
+**404 not found**
+```json
+{
+    success : false,
+    message : "not found",
+    errors : "related profile or category not found"
+}
+```
+**409 conflict**
+```json
+{
+    success : false,
+    message : "conflict",
+    errors : "language already exists"
+}
+```
+**500 Internal server error**
+```json
+{
+    success : false,
+    message : "internal server error",
+    errors : "server failed to create language"
+}
+```
+---
+**Update profile info**
+``` http
+PATCH /profile
+```
+##### Headers
+```json
+authorization : Bearer <token>
+```
+##### Body
+```json
+
+{
+    profile : "profile image(optional)"
+    cover : "cover image (optional)",
+    bio : "bio (optional)"
+}
+```
+
+##### Success
+**200 successful**
+
+```json
+{
+    success : true,
+    message : "profile updated successfully",
+    data : {}
+}
+```
+
+##### Errors
+
+**404 not found**
+```json
+{
+    success : true,
+    message : "not found",
+    errors : "users profile was not found"
+}
+```
+
+**500 Internal server error**
+```json
+{
+    success : false,
+    message : "internal server error",
+    errors : "server failed to update profile"
+}
+```
+---
+**Update user skills**
+``` http
+PATCH /skills/:skillId
+```
+##### Headers
+```json
+authorization : Bearer <token>
+```
+##### Body
+```json
+
+{
+    categoryId: "skill category Id (optional)",
+    name: "string(optional)",
+    level: ["beginner", "intermediate", "advance"]"(optional)"
+}
+```
+
+##### Success
+**200 successful**
+```json
+{
+    success : true,
+    message : "user skills updated successfully",
+    data : {}
+}
+```
+
+##### Errors
+
+**404 not found**
+```json
+{
+    success : true,
+    message : "not found",
+    errors : "users skill was not found"
+}
+```
+
+**500 Internal server error**
+```json
+{
+    success : false,
+    message : "internal server error",
+    errors : "server failed to update skills"
+}
+```
+---
+**Update user language**
+``` http
+PATCH /languages/:languageId
+```
+##### Headers
+```json
+authorization : Bearer <token>
+```
+##### Body
+```json
+
+{
+    name: "string(optional)",
+    level: ["beginner", "intermediate", "advance"]"(optional)"
+}
+```
+
+##### Success
+**200 successful**
+```json
+{
+    success : true,
+    message : "user language updated successfully",
+    data : {}
+}
+```
+##### Errors
+
+**404 not found**
+```json
+{
+    success : true,
+    message : "not found",
+    errors : "users language was not found"
+}
+```
+
+**500 Internal server error**
+```json
+{
+    success : false,
+    message : "internal server error",
+    errors : "server failed to update language"
+}
+```
+-----
+**Create new project**
+``` http
+POST /project
+```
+##### Headers
+```json
+authorization : Bearer <token>
+```
+##### Body
+```json
+formdata
+{
+    project : "project image"
+    title: string,
+    description: "project description(optional)",
+    link : "project link(optional)"
+}
+```
+
+##### Success
+**201 created**
+
+```json
+{
+    success : true,
+    message : "project created successfully",
+    data : {}
+}
+```
+
+##### Errors
+
+**400 bad request**
+```json
+{
+    success : false,
+    message : "bad request",
+    errors : "please provide a valid image"
+}
+```
+**500 Internal server error**
+```json
+{
+    success : false,
+    message : "internal server error",
+    errors : "server failed to create new project"
+}
+```
+-----
+**Update project**
+``` http
+PATCH /projects/:projectId
+```
+##### Headers
+```json
+authorization : Bearer <token>
+```
+##### Body
+```json
+formdata
+{
+    project : "project image(optional)"
+    title: "string(optional)",
+    description: "project description(optional)",
+    link : "project link(optional)"
+}
+```
+
+##### Success
+**200 successful**
+
+```json
+{
+    success : true,
+    message : "project updated successfully",
+    data : {}
+}
+```
+
+##### Errors
+
+**404 bad request**
+```json
+
+{
+    success : true,
+    message : "not found",
+    errors : "users project was not found"
+}
+```
+**500 Internal server error**
+```json
+{
+    success : false,
+    message : "internal server error",
+    errors : "server failed to update project"
+}
+```
+-----
+**get user projects**
+``` http
+GET /projects/:profileId?page=1&limit=20
+```
+##### Headers
+```json
+authorization : Bearer <token>
+```
+
+##### Success
+**200 successful**
+
+```json
+{
+    success : true,
+    message : "users projects retrieved successfully",
+    data : {
+        projects : projects,
+        paginations_data : paginations
+    }
+}
+```
+##### Errors
+
+**500 Internal server error**
+```json
+{
+    success : false,
+    message : "internal server error",
+    errors : "server failed to fetch profile projects"
+}
+```
+-----
+**get my projects**
+``` http
+GET /projects?page=1&limit=20
+```
+##### Headers
+```json
+authorization : Bearer <token>
+```
+
+##### Success
+**200 successful**
+
+```json
+{
+    success : true,
+    message : "users projects retrieved successfully",
+    data : {
+        projects : projects,
+        paginations_data : paginations
+    }
+}
+```
+##### Errors
+
+**500 Internal server error**
+```json
+{
+    success : false,
+    message : "internal server error",
+    errors : "server failed to fetch profile projects"
+}
+```
+
+---
+**Update user basic info**
+``` http
+PATCH /info
+```
+##### Headers
+```json
+authorization : Bearer <token>
+```
+##### Body
+```json
+
+{
+    first_name : "string(optional)",
+    last_name : "string(optional)"
+}
+```
+
+##### Success
+**200 successful**
+```json
+{
+    success : true,
+    message : "users info updated successfully",
+    data : {}
+}
+```
+##### Errors
+
+**404 not found**
+```json
+{
+    success : true,
+    message : "not found",
+    errors : "users data was not found"
+}
+```
+
+**500 Internal server error**
+```json
+{
+    success : false,
+    message : "internal server error",
+    errors : "server failed to update user info"
+}
+```
