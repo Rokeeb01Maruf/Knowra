@@ -77,9 +77,9 @@ export const createProfileController = async(req :Request, res :Response) => {
     }catch(error :any){
         console.log(error)
         if(error.message === "found"){
-            return res.status(400).json({
+            return res.status(409).json({
                 success : false,
-                message : "bad request",
+                message : "conflict",
                 errors : "a profile for this user already exists"
             })
         }
@@ -175,7 +175,7 @@ export const createNewSkillController = async(req :Request, res :Response) => {
     data.userId = userId
     try{
         const skill = await createNewSkills(data)
-        return res.status(200).json({
+        return res.status(201).json({
             success : true,
             message : "skill created successfully",
             data : {}
@@ -183,9 +183,9 @@ export const createNewSkillController = async(req :Request, res :Response) => {
     }catch(error :any){
         console.log(error)
         if(error instanceof Prisma.PrismaClientKnownRequestError && error.code === "P2002"){
-            return res.status(400).json({
+            return res.status(409).json({
                 success : false,
-                message : "bad request",
+                message : "conflict",
                 errors : "skill already exists"
             })
         }else if(error instanceof Prisma.PrismaClientKnownRequestError && error.code === "P2025"){
@@ -210,16 +210,16 @@ export const createNewLanguageController = async(req :Request, res :Response) =>
     data.userId = userId
     try{
         const language = await createNewLanguage(data)
-        return res.status(200).json({
+        return res.status(201).json({
             success : true,
             message : "language created successfully",
             data : {}
         })
     }catch(error :any){
         if(error instanceof Prisma.PrismaClientKnownRequestError && error.code === "P2002"){
-            return res.status(400).json({
+            return res.status(409).json({
                 success : false,
-                message : "bad request",
+                message : "conflict",
                 errors : "language already exists"
             })
         }else if(error instanceof Prisma.PrismaClientKnownRequestError && error.code === "P2025"){
@@ -400,7 +400,7 @@ export const updateUserProject = async(req :Request, res :Response) => {
         }
 
         const project = await updateProjectService(projectId, userId, data)
-        return res.status(201).json({
+        return res.status(200).json({
             success : true,
             message : "project updated successfully",
             data : {}
@@ -486,7 +486,7 @@ export const updateUserInfo = async (req :Request, res :Response) => {
             return res.status(404).json({
                 success : true,
                 message : "not found",
-                errors : "users language was not found"
+                errors : "users data was not found"
             })
         }
 
